@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kat AI - Shopping Bag</title>
+    <style>
+        :root {
+            --primary-bg: #1e1a22;
+            --secondary-bg: #2a2532;
+            --accent-color: #c8ff00;
+            --light-text: #ffffff;
+            --dark-text: #1e1a22;
+            --muted-text: #a0a0a0;
+            --glass-bg: rgba(42, 37, 50, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            --chat-width: 40%;
+            --product-width: 60%;
+            --gradient-start: #1e1a22;
+            --gradient-end: #2a2532;
+            --chat-bg: #1e1a22;
+            --user-message-bg: #3c3641;
+            --assistant-message-bg: #332d3b;
+            --sidebar-bg: #1e1a22;
+            --bubble-bg: rgba(42, 37, 50, 0.7);
+            --user-bubble-bg: rgba(30, 26, 34, 0.9);
+            --button-bg: #c8ff00;
+            --card-border: #3c3641;
+            --input-bg: #332d3b;
+            --hover-bg: #3c3641;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--primary-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--primary-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-header {
+            background: var(--primary-bg);
+            color: var(--light-text);
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid var(--glass-border);
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        
+        .text-logo {
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--light-text);
+        }
+        
+        .text-logo-subtitle {
+            font-size: 10px;
+            opacity: 0.9;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--accent-color);
+        }
+
+        .app-title {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .app-subtitle {
+            font-size: 8px;
+            opacity: 0.9;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-button {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--light-text);
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-button:hover {
+            color: var(--accent-color);
+        }
+        
+        .nav-button svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .back-btn {
+            position: absolute;
+            left: 26px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: var(--light-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .back-btn:hover {
+            color: var(--accent-color);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+            /* Removed fixed height to restore original layout */
+        }
+
+        .chat-section {
+            width: var(--chat-width);
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            background: var(--chat-bg);
+            box-shadow: -5px 0 15px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 22.5px;
+            /* Visible scrollbar styling */
+            scrollbar-width: thin; /* Firefox */
+            -ms-overflow-style: auto; /* Internet Explorer 10+ */
+        }
+        
+        .chat-messages::-webkit-scrollbar {
+            width: 5px; /* Width of the scrollbar */
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(42, 37, 50, 0.5); /* Track color */
+            border-radius: 10px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c8ff00; /* Lime green scrollbar color */
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 12px;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease-out;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--light-text);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            word-break: break-word;
+            hyphens: auto;
+        }
+
+        .user-message {
+            background: var(--accent-color);
+            color: var(--dark-text);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            max-width: 85%;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+        }
+
+        .ai-message {
+            background: var(--assistant-message-bg);
+            color: var(--light-text);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            max-width: 85%;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            color: var(--accent-color);
+            font-style: italic;
+            padding: 4px 8px;
+            font-size: 10px;
+            display: none;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: var(--primary-bg);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            background: var(--glass-bg);
+            color: var(--light-text);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .send-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: var(--accent-color);
+            color: var(--primary-bg);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .upload-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            background: var(--secondary-bg);
+            color: var(--accent-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .bag-section {
+            width: var(--product-width);
+            display: flex;
+            flex-direction: column;
+            background: var(--primary-bg);
+            overflow: hidden;
+            min-height: 400px; /* Ensure minimum height even when empty */
+            position: relative;
+            /* Removed fixed height to restore original layout */
+        }
+
+        .bag-container {
+            flex: 1;
+            overflow-y: auto;
+            /* Visible scrollbar styling */
+            scrollbar-width: thin; /* Firefox */
+            -ms-overflow-style: auto; /* Internet Explorer 10+ */
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            /* Removed fixed height to restore original layout */
+            will-change: transform; /* Hardware acceleration */
+        }
+
+        .bag-container::-webkit-scrollbar {
+            width: 5px; /* Width of the scrollbar */
+        }
+        
+        .bag-container::-webkit-scrollbar-track {
+            background: rgba(42, 37, 50, 0.5); /* Track color */
+            border-radius: 10px;
+        }
+        
+        .bag-container::-webkit-scrollbar-thumb {
+            background: #c8ff00; /* Lime green scrollbar color */
+            border-radius: 10px;
+        }
+
+        .bag-items {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .brand-section {
+            margin-bottom: 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--glass-bg);
+        }
+
+        .bag-item {
+            display: flex;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .bag-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-image {
+            width: 60px;
+            height: 75px;
+            background: var(--secondary-bg);
+            border-radius: 8px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            font-size: 9px;
+            text-align: center;
+        }
+
+        .item-details {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 4px;
+        }
+
+        .item-info-left {
+            flex: 1;
+        }
+
+        .shipping-details {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .shipping-info {
+            font-size: 9px;
+            color: var(--accent-color);
+            margin-bottom: 2px;
+        }
+
+        .delivery-info {
+            font-size: 8px;
+            color: var(--accent-color);
+        }
+
+        .item-name {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--light-text);
+        }
+
+        .item-brand {
+            font-size: 11px;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .item-brand:hover {
+            color: var(--light-text);
+        }
+
+        .item-variants {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .variant {
+            font-size: 10px;
+            color: var(--light-text);
+            background: var(--secondary-bg);
+            padding: 3px 6px;
+            border-radius: 4px;
+        }
+
+        .item-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--secondary-bg);
+            border-radius: 16px;
+            padding: 2px;
+        }
+
+        .qty-btn {
+            width: 19px;
+            height: 19px;
+            border: none;
+            background: transparent;
+            color: var(--light-text);
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+        }
+
+        .quantity {
+            font-size: 10px;
+            font-weight: 600;
+            min-width: 13px;
+            text-align: center;
+            color: var(--light-text);
+        }
+
+        .item-price {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--light-text);
+            margin-right: 8px;
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent-color);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .remove-btn:hover {
+            color: #ff4444;
+        }
+
+        .summary-section {
+            margin-top: 30px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .summary-header {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--light-text);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .summary-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+        }
+
+        .summary-row.total {
+            font-size: 16px;
+            font-weight: 600;
+            padding-top: 12px;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 8px;
+        }
+
+        .summary-label {
+            color: var(--accent-color);
+        }
+
+        .summary-value {
+            color: var(--light-text);
+            font-weight: 500;
+        }
+
+        .total-value {
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        .external-icon {
+            stroke: currentColor;
+            fill: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .chat-section {
+                width: 100%;
+                height: 36vh;
+                order: 2;
+            }
+            
+            .bag-section {
+                width: 100%;
+                height: 64vh;
+                order: 1;
+            }
+            
+            .bag-items {
+                padding: 15px 10px;
+            }
+            
+            /* Small mobile screens - even smaller icons */
+            .cross-btn, .action-btn {
+                width: 12px !important;
+                height: 12px !important;
+                background: rgba(0, 0, 0, 0.7);
+                border-radius: 50%;
+                backdrop-filter: blur(10px);
+            }
+            
+            .cross-btn svg, .action-btn svg {
+                width: 8px !important;
+                height: 8px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <div class="app-logo">
+                <div class="text-logo">Kat AI</div>
+                <div class="text-logo-subtitle">Your Personal Style Assistant</div>
+            </div>
+            <div class="nav-buttons">
+                <a href="/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    Home
+                </a>
+                <a href="/favorites/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    Favorites
+                </a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="chat-section">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        Perfect! You have 4 items in your shopping bag. I can help you style these pieces together!
+                    </div>
+                    <div class="message user-message">
+                        I'm ready to checkout. Can you confirm if these products can be delivered to my city?
+                    </div>
+                    <div class="typing-indicator" id="typingIndicator">
+                        Kat is typing...
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" placeholder="Ask about styling these items together, sizing, or alternatives..." id="chatInput">
+                    <button class="send-btn" id="sendBtn">➤</button>
+                    <button class="upload-btn" id="uploadBtn" title="Upload Image">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23 19C23 20.1 22.1 21 21 21H3C1.9 21 1 20.1 1 19V8C1 6.9 1.9 6 3 6H7L9 4H15L17 6H21C22.1 6 23 6.9 23 8V19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bag-section">
+                <div class="bag-container">
+                    <div class="bag-items">
+                        <div class="brand-section">
+                            <div class="bag-item">
+                                <div class="item-image">Premium Denim</div>
+                                <div class="item-details">
+                                    <div class="item-header">
+                                        <div class="item-info-left">
+                                            <div class="item-brand">
+                                                Levi's • Premium Denim
+                                            </div>
+                                            <div class="item-name">High-Rise Straight Jeans</div>
+                                        </div>
+                                        <div class="shipping-details">
+                                            <div class="shipping-info">BUY HERE
+                                                <svg class="external-icon" viewBox="0 0 24 24" style="width: 12px; height: 12px; margin-left: 2px; display: inline-block; vertical-align: middle; color: #c8ff00; stroke-width: 2.5;">
+                                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                                    <polyline points="15,3 21,3 21,9"></polyline>
+                                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="item-variants">
+                                        <span class="variant">Size: 30</span>
+                                        <span class="variant">Color: Dark Blue</span>
+                                    </div>
+                                    <div class="item-actions">
+                                        <div class="quantity-controls">
+                                            <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                                            <span class="quantity">1</span>
+                                            <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                                        </div>
+                                        <div style="display: flex; align-items: center;">
+                                            <div class="item-price">$89</div>
+                                            <button class="remove-btn" onclick="removeItem(this)">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="brand-section">
+                            <div class="bag-item">
+                                <div class="item-image">Designer Bag</div>
+                                <div class="item-details">
+                                    <div class="item-header">
+                                        <div class="item-info-left">
+                                            <div class="item-brand">
+                                                Mansur Gavriel • Leather
+                                            </div>
+                                            <div class="item-name">Mini Saddle Crossbody</div>
+                                        </div>
+                                        <div class="shipping-details">
+                                            <div class="shipping-info">BUY HERE
+                                                <svg class="external-icon" viewBox="0 0 24 24" style="width: 12px; height: 12px; margin-left: 2px; display: inline-block; vertical-align: middle; color: #c8ff00; stroke-width: 2.5;">
+                                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                                    <polyline points="15,3 21,3 21,9"></polyline>
+                                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="item-variants">
+                                        <span class="variant">Color: Tan</span>
+                                        <span class="variant">Material: Leather</span>
+                                    </div>
+                                    <div class="item-actions">
+                                        <div class="quantity-controls">
+                                            <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                                            <span class="quantity">1</span>
+                                            <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                                        </div>
+                                        <div style="display: flex; align-items: center;">
+                                            <div class="item-price">$395</div>
+                                            <button class="remove-btn" onclick="removeItem(this)">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="brand-section">
+                            <div class="bag-item">
+                                <div class="item-image">Silk Blouse</div>
+                                <div class="item-details">
+                                    <div class="item-header">
+                                        <div class="item-info-left">
+                                            <div class="item-brand">
+                                                Mango • Professional
+                                            </div>
+                                            <div class="item-name">Women's Silk Blouse</div>
+                                        </div>
+                                        <div class="shipping-details">
+                                            <div class="shipping-info">BUY HERE
+                                                <svg class="external-icon" viewBox="0 0 24 24" style="width: 12px; height: 12px; margin-left: 2px; display: inline-block; vertical-align: middle; color: #c8ff00; stroke-width: 2.5;">
+                                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                                    <polyline points="15,3 21,3 21,9"></polyline>
+                                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="item-variants">
+                                        <span class="variant">Size: L</span>
+                                        <span class="variant">Color: Blue</span>
+                                    </div>
+                                    <div class="item-actions">
+                                        <div class="quantity-controls">
+                                            <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                                            <span class="quantity">1</span>
+                                            <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                                        </div>
+                                        <div style="display: flex; align-items: center;">
+                                            <div class="item-price">$80.45</div>
+                                            <button class="remove-btn" onclick="removeItem(this)">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="brand-section">
+                            <div class="bag-item">
+                                <div class="item-image">Cashmere Sweater</div>
+                                <div class="item-details">
+                                    <div class="item-header">
+                                        <div class="item-info-left">
+                                            <div class="item-brand">
+                                                Mango • Premium Knitwear
+                                            </div>
+                                            <div class="item-name">Cashmere Turtleneck Sweater</div>
+                                        </div>
+                                        <div class="shipping-details">
+                                            <div class="shipping-info">BUY HERE
+                                                <svg class="external-icon" viewBox="0 0 24 24" style="width: 12px; height: 12px; margin-left: 2px; display: inline-block; vertical-align: middle; color: #c8ff00; stroke-width: 2.5;">
+                                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                                    <polyline points="15,3 21,3 21,9"></polyline>
+                                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="item-variants">
+                                        <span class="variant">Size: M</span>
+                                        <span class="variant">Color: Cream</span>
+                                    </div>
+                                    <div class="item-actions">
+                                        <div class="quantity-controls">
+                                            <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                                            <span class="quantity">1</span>
+                                            <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                                        </div>
+                                        <div style="display: flex; align-items: center;">
+                                            <div class="item-price">$125.45</div>
+                                            <button class="remove-btn" onclick="removeItem(this)">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="summary-section">
+                            <div class="summary-header">Order Summary</div>
+                            <div class="summary-rows">
+                                <div class="summary-row">
+                                    <span class="summary-label">Subtotal (4 items)</span>
+                                    <span class="summary-value" id="subtotal">$689.90</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Shipping</span>
+                                    <span class="summary-value" id="shipping">Free</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Tax</span>
+                                    <span class="summary-value" id="tax">$55.19</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span class="summary-label">Total</span>
+                                    <span class="total-value" id="total">$745.09</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <script>
+        // Load cart items from localStorage
+        function loadCartItems() {
+            const cartContainer = document.querySelector('.bag-items');
+            cartContainer.innerHTML = ''; // Clear existing items
+            
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            if (cart.length === 0) {
+                // Display empty cart message
+                cartContainer.innerHTML = `
+                    <div class="empty-cart" style="height: 100%; display: flex; align-items: center; justify-content: center;">
+                        <div style="text-align: center; padding: 40px 20px;">
+                            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M9 20a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm9 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM1 2h3.27l.94 2H20a1 1 0 0 1 1 1c0 .17-.05.34-.12.5l-3.58 6.47c-.34.61-1 1.03-1.75 1.03H8.1l-.9 1.63-.03.12a.25.25 0 0 0 .25.25H19v2H7a2 2 0 0 1-2-2c0-.35.09-.68.24-.96l1.36-2.45L3 4H1V2z"></path>
+                            </svg>
+                            <h3 style="margin-top: 20px; color: #ccc; font-size: 16px;">Your cart is empty</h3>
+                            <p style="margin-top: 10px; color: #888; font-size: 12px;">Browse our collection and add items to your cart</p>
+                            <a href="home.html" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background: #c8ff00; color: black; text-decoration: none; border-radius: 20px; font-size: 12px; font-weight: bold;">Shop Now</a>
+                        </div>
+                    </div>
+                `;
+                
+                // Update AI message
+                const aiMessages = document.querySelectorAll('.ai-message');
+                if (aiMessages.length > 0) {
+                    aiMessages[0].textContent = "Your cart is currently empty. Let me help you find some great items to add to your cart!";
+                }
+                
+                // Hide summary section but maintain its space
+                const summarySection = document.querySelector('.summary-section');
+                if (summarySection) {
+                    summarySection.style.visibility = 'hidden';
+                    summarySection.style.display = 'block'; // Keep it in the layout
+                }
+                
+                return;
+            }
+            
+            // Update AI message based on cart items
+            const aiMessages = document.querySelectorAll('.ai-message');
+            if (aiMessages.length > 0) {
+                aiMessages[0].textContent = `Perfect! You have ${cart.length} item${cart.length > 1 ? 's' : ''} in your shopping bag. I can help you style these pieces together!`;
+            }
+            
+            // Create HTML for each cart item
+            cart.forEach((item, index) => {
+                const brandSection = document.createElement('div');
+                brandSection.className = 'brand-section';
+                
+                brandSection.innerHTML = `
+                    <div class="bag-item" data-id="${item.id}">
+                        <div class="item-image">${item.image || 'Product'}</div>
+                        <div class="item-details">
+                            <div class="item-header">
+                                <div class="item-info-left">
+                                    <div class="item-brand">
+                                        ${item.name} • ${item.category || 'Fashion'}
+                                        <svg class="external-icon" viewBox="0 0 24 24" style="width: 12px; height: 12px; margin-left: 2px; display: inline-block; vertical-align: middle; color: #c8ff00; stroke-width: 2.5;">
+                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                            <polyline points="15,3 21,3 21,9"></polyline>
+                                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                                        </svg>
+                                    </div>
+                                    <div class="item-name">${item.description || item.name}</div>
+                                </div>
+                                <div class="shipping-details">
+                                    <div class="shipping-info">Free Shipping</div>
+                                    <div class="delivery-info">1-3 business days</div>
+                                </div>
+                            </div>
+                            <div class="item-variants">
+                                ${item.size ? `<span class="variant">Size: ${item.size}</span>` : ''}
+                                ${item.color ? `<span class="variant">Color: ${item.color}</span>` : ''}
+                            </div>
+                            <div class="item-actions">
+                                <div class="quantity-controls">
+                                    <button class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                                    <span class="quantity">1</span>
+                                    <button class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                                </div>
+                                <div style="display: flex; align-items: center;">
+                                    <div class="item-price">${item.price}</div>
+                                    <button class="remove-btn" onclick="removeItem(this, '${item.id}')">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                cartContainer.appendChild(brandSection);
+            });
+            
+            updateSummary();
+        }
+
+        function changeQty(btn, delta) {
+            const qtyEl = btn.parentNode.querySelector('.quantity');
+            const currentQty = parseInt(qtyEl.textContent);
+            const newQty = Math.max(1, currentQty + delta);
+            qtyEl.textContent = newQty;
+            
+            const item = btn.closest('.bag-item');
+            const priceEl = item.querySelector('.item-price');
+            const priceText = priceEl.textContent;
+            const basePrice = parseFloat(priceText.replace('$', '')) / currentQty;
+            const newPrice = basePrice * newQty;
+            priceEl.textContent = '$' + newPrice.toFixed(2);
+            
+            // Update item in localStorage
+            const itemId = item.dataset.id;
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const itemIndex = cart.findIndex(cartItem => cartItem.id === itemId);
+            
+            if (itemIndex !== -1) {
+                cart[itemIndex].quantity = newQty;
+                localStorage.setItem('cart', JSON.stringify(cart));
+            }
+            
+            updateSummary();
+            showToast('Updated quantity');
+            addMessage('Updated quantity.');
+        }
+
+        function removeItem(btn, itemId) {
+            const item = btn.closest('.bag-item');
+            const brandSection = item.closest('.brand-section');
+            const itemName = item.querySelector('.item-name').textContent;
+            
+            // Get the height of the brand section before animation
+            const brandSectionHeight = brandSection.offsetHeight;
+            
+            // Create a placeholder with the same height to prevent layout shift
+            const placeholder = document.createElement('div');
+            placeholder.style.height = brandSectionHeight + 'px';
+            placeholder.style.transition = 'height 0.3s ease';
+            placeholder.style.overflow = 'hidden';
+            placeholder.style.willChange = 'height'; // Hardware acceleration
+            
+            // Insert placeholder before removing the item
+            brandSection.parentNode.insertBefore(placeholder, brandSection);
+            
+            // Animation
+            item.style.transform = 'translateX(-100%)';
+            item.style.opacity = '0';
+            item.style.transition = 'all 0.3s ease';
+            
+            // Remove from localStorage
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart = cart.filter(item => item.id !== itemId);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            setTimeout(function() {
+                // If this was the last item, update the cart display without changing layout dimensions
+                if (cart.length === 0) {
+                    // First, get the current scroll position
+                    const chatMessages = document.getElementById('chatMessages');
+                    const scrollPosition = chatMessages ? chatMessages.scrollTop : 0;
+                    
+                    // Remove the placeholder
+                    placeholder.remove();
+                    
+                    // Update the cart display
+                    loadCartItems();
+                    
+                    // Restore scroll position
+                    if (chatMessages) {
+                        chatMessages.scrollTop = scrollPosition;
+                    }
+                } else {
+                    // Animate the placeholder height to 0 before removing
+                    placeholder.style.height = '0';
+                    
+                    // Remove the brand section
+                    brandSection.remove();
+                    
+                    // Remove the placeholder after animation
+                    setTimeout(() => {
+                        placeholder.remove();
+                    }, 300);
+                    
+                    updateSummary();
+                }
+                showToast('Item removed from cart');
+                addMessage('Removed ' + itemName + '.');
+            }, 300);
+        }
+
+        function updateSummary() {
+            let subtotal = 0;
+            const prices = document.querySelectorAll('.item-price');
+            
+            for (let i = 0; i < prices.length; i++) {
+                subtotal += parseFloat(prices[i].textContent.replace('$', ''));
+            }
+            
+            const shipping = subtotal > 100 ? 0 : 15.00;
+            const tax = subtotal * 0.08;
+            const total = subtotal + shipping + tax;
+            
+            document.getElementById('subtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('shipping').textContent = shipping === 0 ? 'Free' : '$' + shipping.toFixed(2);
+            document.getElementById('tax').textContent = '$' + tax.toFixed(2);
+            document.getElementById('total').textContent = '$' + total.toFixed(2);
+            
+            // Make sure summary section is visible when we have items
+            const summarySection = document.querySelector('.summary-section');
+            if (summarySection) {
+                summarySection.style.visibility = 'visible';
+            }
+        }
+
+        function addMessage(text) {
+            var indicator = document.getElementById('typingIndicator');
+            indicator.style.display = 'block';
+            setTimeout(function() {
+                indicator.style.display = 'none';
+                
+                var div = document.createElement('div');
+                div.className = 'message ai-message';
+                div.textContent = text;
+                document.getElementById('chatMessages').appendChild(div);
+                
+                var messages = document.getElementById('chatMessages');
+                messages.scrollTop = messages.scrollHeight;
+            }, 500);
+        }
+
+        function sendMessage() {
+            var input = document.getElementById('chatInput');
+            var message = input.value.trim();
+            if (message) {
+                var div = document.createElement('div');
+                div.className = 'message user-message';
+                div.textContent = message;
+                document.getElementById('chatMessages').appendChild(div);
+                input.value = '';
+                
+                var response = 'I can help you style those pieces!';
+                addMessage(response);
+            }
+        }
+
+        document.getElementById('sendBtn').onclick = sendMessage;
+        document.getElementById('chatInput').onkeypress = function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        };
+        document.getElementById('uploadBtn').onclick = function() {
+            addMessage('Upload feature coming soon!');
+        };
+
+        // Add click handlers for brand links
+        document.querySelectorAll('.item-brand').forEach(function(brand) {
+            brand.onclick = function() {
+                const brandName = this.textContent.split(' • ')[0];
+                addMessage('Opening ' + brandName + ' website...');
+                // In a real app, this would open the brand's website
+                // window.open('https://' + brandName.toLowerCase() + '.com', '_blank');
+            };
+        });
+        
+        // Toast notification function
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Remove after animation
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // Initialize cart on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCartItems();
+            
+            // Update cart badge
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartCount = document.querySelector('.cart-badge');
+            if (cartCount) {
+                cartCount.textContent = cart.length;
+                cartCount.style.display = cart.length > 0 ? 'flex' : 'none';
+            }
+        });
+    </script>

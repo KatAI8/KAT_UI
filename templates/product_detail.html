@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-bg: #1e1a22;
+        --secondary-bg: #2a2532;
+        --accent-color: #c8ff00;
+        --light-text: #ffffff;
+        --dark-text: #1e1a22;
+        --muted-text: #a0a0a0;
+        --glass-bg: rgba(42, 37, 50, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --glass-shadow: rgba(0, 0, 0, 0.3);
+        --chat-width: 40%;
+        --product-width: 60%;
+        --gradient-start: #1e1a22;
+        --gradient-end: #2a2532;
+        --chat-bg: #2a2532;
+        --user-message-bg: #3c3641;
+        --assistant-message-bg: #332d3b;
+        --sidebar-bg: #1e1a22;
+        --bubble-bg: rgba(42, 37, 50, 0.7);
+        --user-bubble-bg: rgba(30, 26, 34, 0.9);
+        --button-bg: #c8ff00;
+        --card-border: #3c3641;
+        --input-bg: #332d3b;
+        --hover-bg: #3c3641;
+    }
+</style>
+<div class="main-content">
+    <!-- Chat Section (Left) - 30% width -->
+    <div class="chat-section">
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                Hi! I'm your personal fashion AI assistant. I can help you discover new styles, create outfits, and find pieces that match your taste. What would you like to explore today?
+            </div>
+            <div class="message user-message">
+                I'm looking for elegant blouses for work
+            </div>
+            <div class="typing-indicator" id="typingIndicator">
+                AI is typing...
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" placeholder="Ask me about styling, trends, or find similar items..." id="chatInput">
+            <button class="send-btn" id="sendBtn">➤</button>
+            <button class="upload-btn" id="uploadBtn" title="Upload Image">
+                <i class="fas fa-camera"></i>
+            </button>
+        </div>
+    </div>
+    
+    <!-- Product Display Section (Right) - 70% width -->
+    <div class="product-display-section">
+        <div class="mobile-phone">
+            <div class="mobile-screen">
+                <!-- Top Navigation -->
+                <div class="top-nav">
+                    <span class="back-arrow">‹</span>
+                    <button class="star-icon" id="starBtn">
+                        <i class="fas fa-star"></i>
+                    </button>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <div class="action-left">
+                        <button class="cross-btn" id="crossBtn">✕</button>
+                    </div>
+                    <div class="action-right">
+                        <button class="heart-icon" id="heartBtn" onclick="toggleFavorite('{{ product.id }}')" data-product-id="{{ product.id }}">♡</button>
+                    </div>
+                </div>
+                
+                <!-- Trending Badge -->
+                <div class="highly-rated">
+                    <span class="fire-icon">🔥</span>Trending
+                </div>
+                
+                <!-- Carousel Dots -->
+                <div class="carousel-dots">
+                    <div class="dot"></div>
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            
+                <!-- Size Selector -->
+                <div class="size-selector">
+                    <div class="size-option-circle">S</div>
+                    <div class="size-option-circle">M</div>
+                    <div class="size-option-circle selected">L</div>
+                    <div class="size-option-circle">XL</div>
+                    <div class="size-option-circle">XXL</div>
+                </div>
+                
+                <!-- Color Section -->
+                <div class="color-section">
+                    <div class="color-header">
+                        <span class="color-title">Variants</span>
+                        <span class="size-guide">Size Guide</span>
+                    </div>
+                    <div class="color-options">
+                        <div class="color-option blue selected">Blue</div>
+                        <div class="color-option lime">Lime</div>
+                        <div class="color-option pink">Pink</div>
+                        <div class="color-option yellow">Yellow</div>
+                    </div>
+                </div>
+                
+                <!-- Product Info -->
+                <div class="product-info">
+                    <div class="product-header">
+                        <div class="product-details">
+                            <h3>Mango</h3>
+                            <div class="product-category">Women's Silk Blouse</div>
+                            <div class="rating-section">
+                                <span class="stars">★★★★★</span>
+                                <span class="rating-text">(159 Reviews)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="price-section">
+                        <span class="price">$80.45</span>
+                        <button class="add-to-cart" onclick="addToCart('{{ product.id }}')">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

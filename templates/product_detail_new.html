@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kat AI - Your Personal Style Assistant</title>
+    <link rel="stylesheet" href="/static/css/unified.css">
+    <style>
+        :root {
+            --primary-bg: #1e1a22;
+            --secondary-bg: #2a2532;
+            --accent-color: #c8ff00;
+            --light-text: #ffffff;
+            --dark-text: #1e1a22;
+            --muted-text: #a0a0a0;
+            --glass-bg: rgba(42, 37, 50, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            --chat-width: 40%;
+            --product-width: 60%;
+            --gradient-start: #1e1a22;
+            --gradient-end: #2a2532;
+            --chat-bg: #2a2532;
+            --user-message-bg: #3c3641;
+            --assistant-message-bg: #332d3b;
+            --sidebar-bg: #1e1a22;
+            --bubble-bg: rgba(42, 37, 50, 0.7);
+            --user-bubble-bg: rgba(30, 26, 34, 0.9);
+            --button-bg: #c8ff00;
+            --card-border: #3c3641;
+            --input-bg: #332d3b;
+            --hover-bg: #3c3641;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: var(--primary-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--primary-bg);
+            box-shadow: 0 0 20px var(--glass-shadow);
+        }
+
+        .app-header {
+            background: var(--primary-bg);
+            color: var(--light-text);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px var(--glass-shadow);
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        
+        .text-logo {
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--light-text);
+        }
+        
+        .text-logo-subtitle {
+            font-size: 10px;
+            opacity: 0.9;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--accent-color);
+        }
+
+        .app-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .app-subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-button {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--light-text);
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-button:hover {
+            color: var(--accent-color);
+        }
+        
+        .nav-button svg {
+            width: 16px;
+            height: 16px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Chat Section - 30% width */
+        .chat-section {
+            width: 30%;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            background: var(--primary-bg);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            line-height: 1.3;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .user-message {
+            background: var(--accent-color);
+            color: var(--dark-text);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-message {
+            background: var(--secondary-bg);
+            color: var(--light-text);
+            align-self: flex-start;
+            border: 1px solid var(--card-border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            background: var(--secondary-bg);
+            border: 1px solid var(--card-border);
+            padding: 8px 12px;
+            border-radius: 15px;
+            border-bottom-left-radius: 4px;
+            color: var(--muted-text);
+            font-style: italic;
+            font-size: 11px;
+            display: none;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: var(--primary-bg);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.3s ease;
+            background: var(--input-bg);
+            color: var(--light-text);
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px var(--glass-shadow);
+        }
+
+        .send-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: var(--accent-color);
+            color: var(--dark-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .send-btn:hover {
+            background: var(--button-bg);
+            transform: translateY(-1px);
+        }
+
+        .upload-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--card-border);
+            border-radius: 50%;
+            background: transparent;
+            color: var(--accent-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background: var(--hover-bg);
+            border-color: var(--accent-color);
+        }
+
+        /* Product Display Section - 70% width */
+        .product-display-section {
+            width: 70%;
+            background: var(--primary-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* Product Container */
+        .mobile-phone {
+            width: 100%;
+            max-width: 500px;
+            background: var(--primary-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mobile-screen {
+            width: 100%;
+            background: var(--primary-bg);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Back button and star icon */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: var(--primary-bg);
+            align-items: center;
+            z-index: 10;
+        }
+
+        .back-arrow {
+            color: var(--light-text);
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        .product-image-section {
+            background: var(--primary-bg);
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 300px;
+        }
+        
+        .trending-and-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Action buttons positioned at the right */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .action-left {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .action-center {
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .action-right {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .action-right {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .cross-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: var(--primary-bg);
+            color: var(--light-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px var(--glass-shadow);
+            z-index: 10;
+            transform-origin: center;
+        }
+
+        .cross-btn:hover {
+            color: #ff6b6b;
+            transform: scale(1.2);
+        }
+        
+        @media (max-width: 768px) {
+            .cross-btn {
+                top: 5px;
+                right: 5px;
+                width: 30px;
+                height: 30px;
+                font-size: 16px;
+            }
+        }
+
+        .heart-icon {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 50%;
+            background: var(--primary-bg);
+            color: var(--light-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px var(--glass-shadow);
+            z-index: 10;
+            transform-origin: center;
+        }
+
+        .heart-icon:hover {
+            color: #ff6b6b;
+            transform: scale(1.1);
+        }
+
+        .heart-icon.liked {
+            color: #ff6b6b;
+        }
+        
+        @media (max-width: 768px) {
+            .heart-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 16px;
+            }
+        }
+
+        .star-icon {
+            width: 20.6px;
+            height: 20.6px;
+            background: transparent;
+            border: none;
+            color: var(--light-text);
+            cursor: pointer;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 3px rgba(0,0,0,0.8);
+            z-index: 10;
+            transform-origin: center;
+        }
+
+        .star-icon svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .star-icon:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .star-icon.starred {
+            color: var(--accent-color);
+        }
+        
+        @media (max-width: 768px) {
+            .star-icon {
+                width: 18px;
+                height: 18px;
+            }
+            
+            .star-icon svg {
+                width: 13px;
+                height: 13px;
+            }
+        }
+
+        /* Highly Rated badge */
+        .highly-rated {
+            position: absolute;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--glass-bg);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--light-text);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 10px var(--glass-shadow);
+            z-index: 10;
+        }
+
+        .highly-rated {
+            background: var(--glass-bg);
+            color: var(--light-text);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .fire-icon {
+            color: #ff6b35;
+            margin-right: 5px;
+        }
+
+        /* Carousel dots */
+        .carousel-dots {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 15px 0;
+            z-index: 10;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--light-text);
+            transform: scale(1.2);
+        }
+
+        /* Size options */
+        .size-selector {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin: 15px 0;
+            z-index: 10;
+        }
+
+        .size-option-circle {
+            width: 26px;
+            height: 26px;
+            border: 1px solid var(--card-border);
+            border-radius: 50%;
+            background: transparent;
+            color: var(--light-text);
+            font-size: 9px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .size-option-circle.selected {
+            background: var(--accent-color);
+            color: var(--dark-text);
+            border-color: var(--accent-color);
+        }
+
+        .size-option-circle:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        /* Size Guide section */
+        .size-guide-section {
+            text-align: right;
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        .size-guide {
+            color: var(--accent-color);
+            font-size: 11px;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* Color options with glass effect */
+        .color-section {
+            padding: 15px 20px;
+            z-index: 10;
+        }
+
+        .color-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .color-title {
+            color: var(--light-text);
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .color-options {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .color-option {
+            width: 60px;
+            height: 30px;
+            border-radius: 15px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            color: var(--light-text);
+            text-shadow: 0 0 5px var(--glass-shadow);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 4px 10px var(--glass-shadow);
+            transition: all 0.3s ease;
+        }
+
+        /* Glass effect with transparent borders */
+        .color-option::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 15px;
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.1) 0%, 
+                transparent 50%, 
+                rgba(255,255,255,0.05) 100%);
+            pointer-events: none;
+        }
+
+        .color-option::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255,255,255,0.3) 50%, 
+                transparent 100%);
+            pointer-events: none;
+        }
+
+        .color-option.selected {
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 
+                0 0 0 1px rgba(255,255,255,0.1),
+                0 4px 20px rgba(255,255,255,0.1),
+                inset 0 1px 1px rgba(255,255,255,0.2);
+        }
+
+        .color-option.selected::before {
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.15) 0%, 
+                transparent 50%, 
+                rgba(255,255,255,0.08) 100%);
+        }
+
+        .color-option:hover {
+            transform: scale(1.05);
+            border-color: rgba(255,255,255,0.2);
+            box-shadow: 
+                0 0 0 1px rgba(255,255,255,0.1),
+                0 4px 15px rgba(255,255,255,0.08),
+                inset 0 1px 1px rgba(255,255,255,0.15);
+        }
+
+        /* Product info bottom section */
+        .product-info {
+            padding: 15px 20px;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: var(--light-text);
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-radius: 15px;
+            margin: 10px 20px 20px;
+        }
+        
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .product-details h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+            color: var(--light-text);
+        }
+
+        .product-category {
+            font-size: 12px;
+            color: var(--muted-text);
+            margin-bottom: 5px;
+        }
+
+        .rating-section {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stars {
+            color: var(--accent-color);
+            font-size: 12px;
+        }
+
+        .rating-text {
+            font-size: 11px;
+            color: #cccccc;
+        }
+
+        .price-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--light-text);
+        }
+
+        .add-to-cart {
+            padding: 8px 16px;
+            background: var(--accent-color);
+            color: var(--dark-text);
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart:hover {
+            background: #a6d400;
+            transform: translateY(-1px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .chat-section {
+                width: 100%;
+                max-height: 300px;
+                min-width: auto;
+            }
+            
+            .product-display-section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <div class="app-logo">
+                <div class="text-logo">Kat AI</div>
+                <div class="text-logo-subtitle">Your Personal Style Assistant</div>
+            </div>
+            <div class="nav-buttons">
+                <a href="/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    Home
+                </a>
+                <a href="/favorites/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    Favorites
+                </a>
+                <a href="/cart/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                        <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                    </svg>
+                    Cart
+                </a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Chat Section -->
+            <div class="chat-section">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        Hi! I'm your personal fashion AI assistant. I can help you discover new styles, create outfits, and find pieces that match your taste. What would you like to explore today?
+                    </div>
+                    <div class="message user-message">
+                        I'm looking for elegant blouses for work
+                    </div>
+                    <div class="typing-indicator" id="typingIndicator">
+                        AI is typing...
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" placeholder="Ask me about styling, trends, or find similar items..." id="chatInput">
+                    <button class="send-btn" id="sendBtn">➤</button>
+                    <button class="upload-btn" id="uploadBtn" title="Upload Image">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23 19C23 20.1 22.1 21 21 21H3C1.9 21 1 20.1 1 19V8C1 6.9 1.9 6 3 6H7L9 4H15L17 6H21C22.1 6 23 6.9 23 8V19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Product Display Section -->
+            <div class="product-display-section">
+                <div class="mobile-phone">
+                    <div class="mobile-screen">
+                        <!-- Top Navigation -->
+                        <div class="top-nav">
+                            <span class="back-arrow">‹</span>
+                            <button class="star-icon" id="starBtn">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Product Image Section -->
+                        <div class="product-image-section">
+                            <div class="trending-and-actions">
+                                <!-- Trending Badge -->
+                                <div class="highly-rated">
+                                    <span class="fire-icon">🔥</span>Trending
+                                </div>
+                                
+                                <!-- Action Buttons -->
+                                <div class="action-buttons">
+                                    <button class="cross-btn" id="crossBtn">✕</button>
+                                    <button class="heart-icon" id="heartBtn">♡</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Product Image -->
+                            <div style="width: 100%; height: 350px; display: flex; justify-content: center; align-items: center; margin: 20px 0;">
+                                <img src="/static/images/products/{{ product.image }}" alt="{{ product.name }}" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                            </div>
+                            
+                            <!-- Carousel Dots -->
+                            <div class="carousel-dots">
+                                <div class="dot"></div>
+                                <div class="dot active"></div>
+                                <div class="dot"></div>
+                                <div class="dot"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Size Selector -->
+                        <div class="size-selector">
+                            <div class="size-option-circle">S</div>
+                            <div class="size-option-circle">M</div>
+                            <div class="size-option-circle selected">L</div>
+                            <div class="size-option-circle">XL</div>
+                            <div class="size-option-circle">XXL</div>
+                        </div>
+                        
+                        <!-- Variants Section -->
+                        <div class="color-section">
+                            <div class="color-header">
+                                <span class="color-title">Variants</span>
+                                <span class="size-guide">Size Guide</span>
+                            </div>
+                            <div class="color-options">
+                                {% for color in product.colors %}
+                                <div class="color-option {% if forloop.first %}selected{% endif %}">{{ color }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Product Info -->
+                        <div class="product-info">
+                            <div class="product-header">
+                                <div class="product-details">
+                                    <h3>{{ product.name }}</h3>
+                                    <div class="product-category">{{ product.category }}</div>
+                                    <div class="rating-section">
+                                        <span class="stars">★★★★★</span>
+                                        <span class="rating-text">(125 Reviews)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="price-section">
+                                <span class="price">${{ product.price }}</span>
+                                <button class="add-to-cart">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chat functionality
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        function addUserMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.textContent = message;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addAIMessage(message) {
+            typingIndicator.style.display = 'block';
+            scrollToBottom();
+            
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message ai-message';
+                messageDiv.textContent = message;
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+                
+                const messages = chatMessages.querySelectorAll('.message');
+                if (messages.length > 10) {
+                    messages[0].remove();
+                }
+            }, 1000);
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (message) {
+                addUserMessage(message);
+                chatInput.value = '';
+                
+                let aiResponse = "I'd be happy to help you with that! Let me suggest some styling options based on your preferences.";
+                
+                if (message.toLowerCase().includes('{{ product.name|lower }}')) {
+                    aiResponse = "This {{ product.brand }} {{ product.name }} is perfect for your style! The {{ product.colors.0 }} color is so elegant and versatile. {{ product.description }}";
+                } else if (message.toLowerCase().includes('color')) {
+                    aiResponse = "The {{ product.colors.0 }} is such a sophisticated color! But I also love the other color options - they're all very elegant for different looks.";
+                } else if (message.toLowerCase().includes('price') || message.toLowerCase().includes('budget')) {
+                    aiResponse = "At ${{ product.price }}, this {{ product.name }} is excellent value! {{ product.brand }}'s quality is outstanding and the reviews speak for themselves.";
+                } else if (message.toLowerCase().includes('size')) {
+                    aiResponse = "Size L looks perfect! Make sure to check the size guide if you're unsure. Mango blouses tend to run true to size according to reviews.";
+                } else if (message.toLowerCase().includes('style') || message.toLowerCase().includes('outfit')) {
+                    aiResponse = "This would be amazing for professional looks! Try it with high-waisted trousers and heels, or tucked into a midi skirt for a chic office outfit.";
+                }
+                
+                addAIMessage(aiResponse);
+            }
+        }
+
+        // Upload functionality
+        const uploadBtn = document.getElementById('uploadBtn');
+        uploadBtn.addEventListener('click', function() {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+            
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    addUserMessage(`📷 Uploaded image: ${file.name}`);
+                    addAIMessage(`I can see your uploaded image! This Mango silk blouse would pair beautifully with your style.`);
+                }
+            });
+            
+            document.body.appendChild(fileInput);
+            fileInput.click();
+            document.body.removeChild(fileInput);
+        });
+
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        sendBtn.addEventListener('click', sendMessage);
+
+        // Product interactions
+        document.querySelectorAll('.size-option-circle').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.size-option-circle').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                const size = this.textContent;
+                addAIMessage(`Perfect! Size ${size} selected. This should be a great fit for you.`);
+            });
+        });
+
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                if (this.classList.contains('blue')) {
+                    addAIMessage("Love the blue! Such a classic and professional color choice.");
+                } else if (this.classList.contains('lime')) {
+                    addAIMessage("The lime green is so fresh and modern! Perfect for making a statement in the office.");
+                } else if (this.classList.contains('pink')) {
+                    addAIMessage("Pink is such an elegant choice! Great for adding some femininity to your professional wardrobe.");
+                } else if (this.classList.contains('yellow')) {
+                    addAIMessage("Yellow is so bright and confident! Perfect for bringing positivity to your workday.");
+                }
+            });
+        });
+
+        document.querySelector('.add-to-cart').addEventListener('click', function() {
+            const selectedColor = document.querySelector('.color-option.selected');
+            const selectedSize = document.querySelector('.size-option-circle.selected').textContent;
+            let colorName = 'blue';
+            
+            if (selectedColor.classList.contains('lime')) colorName = 'lime';
+            else if (selectedColor.classList.contains('pink')) colorName = 'pink';
+            else if (selectedColor.classList.contains('yellow')) colorName = 'yellow';
+            
+            // Get product ID from Django template variable
+            const productId = "{{ product.id }}";
+            
+            // Add to cart in localStorage
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const productData = {
+                id: productId,
+                name: '{{ product.name }}',
+                brand: '{{ product.brand }}',
+                category: '{{ product.category }}',
+                color: colorName,
+                size: selectedSize,
+                price: '{{ product.price }}',
+                image: '{{ product.image }}'
+            };
+            
+            cart.push(productData);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // Update cart badge
+            updateCartBadge();
+            
+            // Show notification
+            showToast(`Added to cart! {{ product.brand }} {{ product.name }} in ${colorName}, size ${selectedSize}`);
+            addAIMessage(`Added to cart! {{ product.brand }} {{ product.name }} in ${colorName}, size ${selectedSize}. Excellent choice!`);
+        });
+        
+        // Update cart badge function
+        function updateCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const badge = document.getElementById('compareBadge');
+            badge.textContent = cart.length;
+            
+            if (cart.length > 0) {
+                badge.classList.add('show');
+            } else {
+                badge.classList.remove('show');
+            }
+        }
+        
+        // Initialize cart badge on page load
+        updateCartBadge();
+
+        document.querySelector('.heart-icon').addEventListener('click', function() {
+            // Get product ID from Django template variable
+            const productId = "{{ product.id }}";
+            // Product data is now provided by Django template variables
+            
+            // Get favorites from localStorage
+            let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            const isFavorite = favorites.some(item => item.id === productId);
+            
+            if (isFavorite) {
+                // Remove from favorites
+                favorites = favorites.filter(item => item.id !== productId);
+                localStorage.setItem('favorites', JSON.stringify(favorites));
+                this.innerHTML = '♡';
+                this.classList.remove('liked');
+                showToast('Removed from favorites');
+                addAIMessage("Removed from favorites.");
+            } else {
+                // Add to favorites
+                const favoriteItem = {
+                    id: productId,
+                    name: product.name,
+                    category: product.category,
+                    price: product.price,
+                    description: `${product.name} ${product.category.toLowerCase()}`,
+                    brand: product.name,
+                    image: `product-${productId}`
+                };
+                favorites.push(favoriteItem);
+                localStorage.setItem('favorites', JSON.stringify(favorites));
+                this.innerHTML = '♥';
+                this.classList.add('liked');
+                showToast('Added to favorites');
+                addAIMessage("Added to favorites! I'll remember you love this blouse.");
+            }
+        });
+
+        document.querySelector('.star-icon').addEventListener('click', function() {
+            this.classList.toggle('starred');
+            const svg = this.querySelector('svg');
+            if (this.classList.contains('starred')) {
+                svg.setAttribute('fill', 'currentColor');
+                svg.setAttribute('stroke', 'none');
+                addAIMessage("Added to wishlist! I'll notify you about price drops and similar items.");
+            } else {
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                addAIMessage("Removed from wishlist.");
+            }
+        });
+
+        document.querySelector('.cross-btn').addEventListener('click', function() {
+            addAIMessage("Not interested in this item. Let me show you different options!");
+        });
+        // Toast notification function
+        function showToast(message) {
+            // Create toast container if it doesn't exist
+            let toastContainer = document.getElementById('toast-container');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toast-container';
+                toastContainer.style.position = 'fixed';
+                toastContainer.style.bottom = '20px';
+                toastContainer.style.left = '50%';
+                toastContainer.style.transform = 'translateX(-50%)';
+                toastContainer.style.zIndex = '1000';
+                document.body.appendChild(toastContainer);
+            }
+            
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.backgroundColor = 'rgba(0, 0, 0, 0.8)';
+            toast.style.color = 'white';
+            toast.style.padding = '10px 20px';
+            toast.style.borderRadius = '20px';
+            toast.style.marginBottom = '10px';
+            toast.style.backdropFilter = 'blur(10px)';
+            toast.style.border = '1px solid rgba(255, 255, 255, 0.1)';
+            toast.style.boxShadow = '0 4px 15px rgba(0, 0, 0, 0.2)';
+            toast.style.fontSize = '14px';
+            toast.style.fontWeight = 'bold';
+            toast.style.textAlign = 'center';
+            toast.style.minWidth = '200px';
+            toast.style.animation = 'fadeIn 0.3s ease-in-out';
+            toast.textContent = message;
+            
+            // Add to container
+            toastContainer.appendChild(toast);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease-in-out';
+                setTimeout(() => {
+                    toastContainer.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+        
+        // Check if product is in favorites on page load
+        function initializeFavoriteState() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id') || '1';
+            const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            
+            if (favorites.some(item => item.id === productId)) {
+                const heartIcon = document.querySelector('.heart-icon');
+                heartIcon.innerHTML = '♥';
+                heartIcon.classList.add('liked');
+            }
+        }
+        
+        // Product data is now provided by Django template variables
+        // No need for client-side product database
+        
+        // Initialize page state
+        updateCartBadge();
+        initializeFavoriteState();
+    </script>
+</body>
+</html>

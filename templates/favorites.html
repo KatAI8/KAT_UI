@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kat AI - My Favorites</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #1e1a22;
+            --secondary-bg: #2a2532;
+            --accent-color: #c8ff00;
+            --light-text: #ffffff;
+            --dark-text: #1e1a22;
+            --muted-text: #a0a0a0;
+            --glass-bg: rgba(42, 37, 50, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            --chat-width: 40%;
+            --product-width: 60%;
+            --gradient-start: #1e1a22;
+            --gradient-end: #2a2532;
+            --chat-bg: #2a2532;
+            --user-message-bg: #3c3641;
+            --assistant-message-bg: #332d3b;
+            --sidebar-bg: #1e1a22;
+            --bubble-bg: rgba(42, 37, 50, 0.7);
+            --user-bubble-bg: rgba(30, 26, 34, 0.9);
+            --button-bg: #c8ff00;
+            --card-border: #3c3641;
+            --input-bg: #332d3b;
+            --hover-bg: #3c3641;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            color: var(--light-text);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        /* App Header Styles */
+        .app-header {
+            background: var(--primary-bg);
+            color: var(--light-text);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px var(--glass-shadow);
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .app-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        
+        .text-logo {
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--light-text);
+        }
+        
+        .text-logo-subtitle {
+            font-size: 10px;
+            opacity: 0.9;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--accent-color);
+        }
+        
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .nav-button {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--accent-color);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-button:hover, .nav-button.active {
+            color: var(--light-text);
+        }
+        
+        .compare-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 13px;
+            height: 13px;
+            background: var(--accent-color);
+            color: var(--dark-text);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7px;
+            font-weight: bold;
+            font-family: 'Space Grotesk', sans-serif;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+            z-index: 5;
+        }
+        
+        .compare-badge.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .nav-icon:hover {
+            color: var(--light-text);
+        }
+
+        .nav-icon.active {
+            color: var(--accent-color);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent-color);
+            color: var(--dark-text);
+            font-size: 10px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Favorites Section */
+        .favorites-section {
+            background: #111111;
+            padding: 12px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            border-radius: 0;
+            margin: 0;
+            position: relative;
+            height: auto;
+        }
+
+        .collection-label {
+            font-size: 10px;
+            color: var(--accent-color);
+            font-weight: 500;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+        
+        .favorites-title {
+            font-size: 20px;
+            color: var(--light-text);
+            font-weight: 600;
+            margin: 0 0 4px 0;
+        }
+        
+        .favorites-count {
+            font-size: 12px;
+            color: var(--muted-text);
+            margin-bottom: 2px;
+        }
+        
+        .favorites-total {
+            font-size: 14px;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .item-count {
+            font-size: 12px;
+            color: var(--accent-color);
+            margin-top: 4px;
+            margin-bottom: 6px;
+        }
+
+        .total-value {
+            font-size: 12px;
+            color: var(--accent-color);
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        /* Controls */
+        .controls {
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-button {
+            padding: 6px 12px;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            background: #2a2532;
+            color: var(--light-text);
+            cursor: pointer;
+            font-size: 11px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-button:hover, .filter-button.active {
+            color: var(--accent-color);
+            border-color: var(--accent-color);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .share-button, .clear-button {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--glass-border);
+            border-radius: 50%;
+            background: transparent;
+            color: var(--accent-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .share-button:hover, .clear-button:hover {
+            color: var(--light-text);
+            border-color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .clear-button:hover {
+            color: #ff4444;
+            border-color: #ff4444;
+        }
+
+        /* Content */
+        .content {
+            flex: 1;
+            padding: 0 40px;
+            overflow-y: auto;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: var(--glass-bg);
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 3px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--accent-color);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-state.visible {
+            display: flex;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--light-text);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Table */
+        .table-header {
+            display: flex;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--glass-border);
+            color: var(--accent-color);
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: sticky;
+            top: 0;
+            background: var(--primary-bg);
+            z-index: 10;
+        }
+
+        .col-number {
+            width: 48px;
+            text-align: center;
+        }
+
+        .col-item {
+            flex: 1;
+            margin-left: 16px;
+        }
+
+        .col-category {
+            width: 120px;
+            margin-left: 16px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .col-price {
+            width: 100px;
+            text-align: right;
+            margin-left: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .col-actions {
+            width: 80px;
+            text-align: center;
+            margin-left: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .items-list {
+            padding-bottom: 40px;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            transition: all 0.4s ease;
+            position: relative;
+            border-radius: 8px;
+            margin: 2px 0;
+        }
+
+        .item-row:hover {
+            background: var(--glass-bg);
+            transform: translateX(8px);
+        }
+
+        .item-row.removing {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+
+        .item-row.hidden {
+            display: none;
+        }
+
+        .item-number {
+            width: 48px;
+            text-align: center;
+            color: var(--accent-color);
+            font-size: 9.8px;
+            font-weight: 500;
+        }
+
+        .item-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-left: 16px;
+            min-width: 0;
+        }
+
+        .item-image {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7px;
+            color: var(--accent-color);
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .item-row:hover .item-image {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--glass-shadow);
+        }
+
+        .item-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-name {
+            font-size: 11.2px;
+            font-weight: 500;
+            color: var(--light-text);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-brand {
+            font-size: 9.1px;
+            color: var(--muted-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .item-category {
+            width: 120px;
+            margin-left: 16px;
+            font-size: 9.1px;
+            color: var(--light-text);
+            padding: 3px 4px;
+            background: #2a2532;
+            border-radius: 6px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-price {
+            width: 100px;
+            margin-left: 16px;
+            text-align: right;
+            font-size: 11.2px;
+            font-weight: bold;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .item-actions {
+            width: 80px;
+            margin-left: 16px;
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+        }
+
+        .action-button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            color: var(--light-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .action-button:hover {
+            background: var(--bubble-bg);
+            transform: scale(1.1);
+        }
+
+        .action-button.liked {
+            color: var(--accent-color);
+            background: var(--bubble-bg);
+        }
+
+        .action-button.liked:hover {
+            color: var(--light-text);
+            background: var(--user-bubble-bg);
+            transform: scale(1.1);
+        }
+
+        .action-button.added {
+            color: var(--accent-color);
+            background: var(--bubble-bg);
+        }
+
+        .action-button svg {
+            width: 11px;
+            height: 11px;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--secondary-bg);
+            border: 1px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: var(--accent-color);
+            font-size: 14px;
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Responsive Font Sizes */
+        @media screen and (max-width: 480px) {
+            /* Mobile */
+            body, .nav-button, .filter-button, .sort-btn, .clear-btn, .share-btn {
+                font-size: 16px;
+            }
+            
+            .text-logo {
+                font-size: 20px;
+            }
+            
+            .text-logo-subtitle {
+                font-size: 16px;
+            }
+            
+            h3, .favorites-title {
+                font-size: 20px;
+            }
+            
+            .item-name, .item-brand, .item-category, .item-price {
+                font-size: 16px;
+            }
+            
+            .collection-label, .favorites-count, .favorites-total {
+                font-size: 14px;
+            }
+            
+            .empty-state h3 {
+                font-size: 20px;
+            }
+            
+            .empty-state p {
+                font-size: 16px;
+            }
+        }
+        
+        @media screen and (min-width: 481px) and (max-width: 1024px) {
+            /* Tablet */
+            body, .nav-button, .filter-button, .sort-btn, .clear-btn, .share-btn {
+                font-size: 18px;
+            }
+            
+            .text-logo {
+                font-size: 24px;
+            }
+            
+            .text-logo-subtitle {
+                font-size: 18px;
+            }
+            
+            h3, .favorites-title {
+                font-size: 24px;
+            }
+            
+            .item-name, .item-brand, .item-category, .item-price {
+                font-size: 18px;
+            }
+            
+            .collection-label, .favorites-count, .favorites-total {
+                font-size: 16px;
+            }
+            
+            .empty-state h3 {
+                font-size: 24px;
+            }
+            
+            .empty-state p {
+                font-size: 18px;
+            }
+        }
+        
+        @media screen and (min-width: 1025px) {
+            /* Desktop */
+            body, .nav-button, .filter-button, .sort-btn, .clear-btn, .share-btn {
+                font-size: 18px;
+            }
+            
+            .text-logo {
+                font-size: 28px;
+            }
+            
+            .text-logo-subtitle {
+                font-size: 18px;
+            }
+            
+            h3, .favorites-title {
+                font-size: 28px;
+            }
+            
+            .item-name, .item-brand, .item-category, .item-price {
+                font-size: 18px;
+            }
+            
+            .collection-label, .favorites-count, .favorites-total {
+                font-size: 16px;
+            }
+            
+            .empty-state h3 {
+                font-size: 28px;
+            }
+            
+            .empty-state p {
+                font-size: 18px;
+            }
+        }
+        
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--secondary-bg);
+            color: var(--light-text);
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 14px;
+            z-index: 1000;
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .favorites-section, .controls, .content {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            .favorites-section {
+                margin: 12px 20px;
+            }
+
+            .col-category, .item-category {
+                display: none;
+            }
+
+            .col-price, .item-price {
+                width: 80px;
+            }
+
+            .col-actions, .item-actions {
+                width: 60px;
+            }
+
+            .filter-buttons {
+                display: none;
+            }
+
+            .item-row:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- App Header -->
+        <div class="app-header">
+            <div class="app-logo">
+                <div class="text-logo">Kat AI</div>
+                <div class="text-logo-subtitle">Your Personal Style Assistant</div>
+            </div>
+            <div class="nav-buttons">
+                <a href="/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    Home
+                </a>
+                <a href="/favorites/" class="nav-button active">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    Favorites
+                </a>
+                <a href="/cart/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                        <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                    </svg>
+                    Cart
+                </a>
+            </div>
+            <span class="compare-badge" id="compareBadge">0</span>
+        </div>
+
+        <!-- Favorites Section -->
+        <div class="favorites-section">
+            <div class="collection-label">COLLECTION</div>
+            <h2 class="favorites-title">My Favorites</h2>
+            <div class="favorites-count">5 items</div>
+            <div class="favorites-total">$891</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <div class="filter-buttons">
+                <button class="filter-button active" onclick="filterItems('all')">All</button>
+                <button class="filter-button" onclick="filterItems('tops')">Tops</button>
+                <button class="filter-button" onclick="filterItems('bottoms')">Bottoms</button>
+                <button class="filter-button" onclick="filterItems('shoes')">Shoes</button>
+                <button class="filter-button" onclick="filterItems('accessories')">Accessories</button>
+                <button class="filter-button" onclick="filterItems('dresses')">Dresses</button>
+            </div>
+            <div class="control-buttons">
+                <button class="clear-button" onclick="clearAllItems()" title="Clear all favorites">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14zM10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <button class="share-button" onclick="shareItems()" title="Share favorites">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <!-- <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg> -->
+                <h3>No favorites yet</h3>
+                <!-- <p> </p>
+                <p>Start adding items to your favorites collection to see them here.</p> -->
+            </div>
+
+            <!-- Table Header -->
+            <div class="table-header" id="tableHeader">
+                <div class="col-number">#</div>
+                <div class="col-item">Item</div>
+                <div class="col-category">Category</div>
+                <div class="col-price">Price</div>
+                <div class="col-actions"></div>
+            </div>
+
+            <!-- Items List -->
+            <div class="items-list" id="itemsList">
+                <div class="item-row" data-category="bottoms" data-price="89">
+                    <div class="item-number">1</div>
+                    <div class="item-info">
+                        <div class="item-image">Premium Denim</div>
+                        <div class="item-details">
+                            <div class="item-name">High-Rise Straight Jeans</div>
+                            <div class="item-brand">Levi's • Premium Denim</div>
+                        </div>
+                    </div>
+                    <div class="item-category">Bottoms</div>
+                    <div class="item-price">$89</div>
+                    <div class="item-actions">
+                        <button class="action-button liked" onclick="removeItem(this)" title="Remove from favorites">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </button>
+                        <button class="action-button" onclick="toggleCart(this)" title="Add to cart">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="item-row" data-category="accessories" data-price="395">
+                    <div class="item-number">2</div>
+                    <div class="item-info">
+                        <div class="item-image">Designer Bag</div>
+                        <div class="item-details">
+                            <div class="item-name">Mini Saddle Crossbody</div>
+                            <div class="item-brand">Mansur Gavriel • Leather</div>
+                        </div>
+                    </div>
+                    <div class="item-category">Accessories</div>
+                    <div class="item-price">$395</div>
+                    <div class="item-actions">
+                        <button class="action-button liked" onclick="removeItem(this)" title="Remove from favorites">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </button>
+                        <button class="action-button" onclick="toggleCart(this)" title="Add to cart">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="item-row" data-category="tops" data-price="168">
+                    <div class="item-number">3</div>
+                    <div class="item-info">
+                        <div class="item-image">Cashmere Blend</div>
+                        <div class="item-details">
+                            <div class="item-name">Oversized Cashmere Sweater</div>
+                            <div class="item-brand">Everlane • Knitwear</div>
+                        </div>
+                    </div>
+                    <div class="item-category">Tops</div>
+                    <div class="item-price">$168</div>
+                    <div class="item-actions">
+                        <button class="action-button liked" onclick="removeItem(this)" title="Remove from favorites">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </button>
+                        <button class="action-button" onclick="toggleCart(this)" title="Add to cart">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="item-row" data-category="shoes" data-price="160">
+                    <div class="item-number">4</div>
+                    <div class="item-info">
+                        <div class="item-image">Premium Leather</div>
+                        <div class="item-details">
+                            <div class="item-name">Chelsea Ankle Boots</div>
+                            <div class="item-brand">Dr. Martens • Leather</div>
+                        </div>
+                    </div>
+                    <div class="item-category">Shoes</div>
+                    <div class="item-price">$160</div>
+                    <div class="item-actions">
+                        <button class="action-button liked" onclick="removeItem(this)" title="Remove from favorites">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </button>
+                        <button class="action-button" onclick="toggleCart(this)" title="Add to cart">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            </svg>
+                        </button>
+                    </div>
+            </div>
+
+<!-- Favorites will be loaded dynamically from localStorage -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load favorites from localStorage
+        function loadFavorites() {
+            const itemsList = document.getElementById('itemsList');
+            const emptyState = document.getElementById('emptyState');
+            const tableHeader = document.getElementById('tableHeader');
+            const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            
+            // Clear existing items
+            itemsList.innerHTML = '';
+            
+            // Show/hide empty state
+            if (favorites.length === 0) {
+                emptyState.style.display = 'flex';
+                tableHeader.style.display = 'none';
+                document.querySelector('.favorites-count').textContent = '0 items';
+                document.querySelector('.favorites-total').textContent = '$0.00';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            tableHeader.style.display = 'flex';
+            
+            // Update favorites count and total
+            let total = 0;
+            
+            // Create HTML for each favorite item
+            favorites.forEach((item, index) => {
+                // Convert price to string first to handle both string and number formats
+                const priceStr = String(item.price);
+                const price = parseFloat(priceStr.replace('$', ''));
+                total += price;
+                
+                const itemRow = document.createElement('div');
+                itemRow.className = 'item-row';
+                itemRow.dataset.category = item.category.toLowerCase();
+                itemRow.dataset.price = price;
+                itemRow.dataset.id = item.id;
+                
+                itemRow.innerHTML = `
+                    <div class="item-number">${index + 1}</div>
+                    <div class="item-info">
+                        <div class="item-image">${item.image || item.name.substring(0, 15)}</div>
+                        <div class="item-details">
+                            <div class="item-name">${item.name}</div>
+                            <div class="item-brand">${item.brand || 'Brand'} • ${item.description || item.category}</div>
+                        </div>
+                    </div>
+                    <div class="item-category">${item.category}</div>
+                    <div class="item-price">${item.price}</div>
+                    <div class="item-actions">
+                        <button class="action-button liked" onclick="removeItem(this)" title="Remove from favorites" data-id="${item.id}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </button>
+                        <button class="action-button" onclick="addToCart(this)" title="Add to cart" data-id="${item.id}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+                
+                itemsList.appendChild(itemRow);
+            });
+            
+            // Update summary
+            document.querySelector('.favorites-count').textContent = `${favorites.length} item${favorites.length !== 1 ? 's' : ''}`;
+            document.querySelector('.favorites-total').textContent = `$${total.toFixed(2)}`;
+            
+            // Apply current filter
+            applyFilter(currentFilter);
+            
+            // Apply current sort
+            if (currentSort) {
+                sortItems(currentSort);
+            }
+        }
+        
+        // Remove item from favorites
+        function removeItem(btn) {
+            const itemRow = btn.closest('.item-row');
+            const itemId = btn.dataset.id;
+            const itemName = itemRow.querySelector('.item-name').textContent;
+            
+            // Animation
+            itemRow.style.transform = 'translateX(-100%)';
+            itemRow.style.opacity = '0';
+            itemRow.style.transition = 'all 0.3s ease';
+            
+            // Remove from localStorage
+            let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            favorites = favorites.filter(item => item.id !== itemId);
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            
+            setTimeout(() => {
+                // Remove from DOM
+                itemRow.remove();
+                
+                // Renumber items
+                const numbers = document.querySelectorAll('.item-number');
+                numbers.forEach((num, i) => {
+                    num.textContent = i + 1;
+                });
+                
+                // Update counts and check if empty
+                if (favorites.length === 0) {
+                    document.getElementById('emptyState').style.display = 'flex';
+                    document.getElementById('tableHeader').style.display = 'none';
+                }
+                
+                // Update summary
+                let total = 0;
+                favorites.forEach(item => {
+                    total += parseFloat(item.price.replace('$', ''));
+                });
+                
+                document.querySelector('.favorites-count').textContent = `${favorites.length} item${favorites.length !== 1 ? 's' : ''}`;
+                document.querySelector('.favorites-total').textContent = `$${total.toFixed(2)}`;
+                
+                showToast(`Removed ${itemName} from favorites`);
+            }, 300);
+        }
+        
+        // Add item to cart
+        function addToCart(btn) {
+            const itemId = btn.dataset.id;
+            const itemRow = btn.closest('.item-row');
+            const itemName = itemRow.querySelector('.item-name').textContent;
+            
+            // Get favorites and cart from localStorage
+            const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            // Find the item in favorites
+            const item = favorites.find(fav => fav.id === itemId);
+            
+            if (!item) {
+                showToast('Item not found');
+                return;
+            }
+            
+            // Check if item is already in cart
+            const existingItem = cart.find(cartItem => cartItem.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity = (existingItem.quantity || 1) + 1;
+                showToast(`Increased ${itemName} quantity in cart`);
+            } else {
+                // Add to cart with quantity 1
+                item.quantity = 1;
+                cart.push(item);
+                showToast(`Added ${itemName} to cart`);
+                
+                // Visual feedback
+                btn.classList.add('added');
+                setTimeout(() => btn.classList.remove('added'), 1500);
+            }
+            
+            // Save cart to localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // Update cart badge
+            updateCartBadge();
+        }
+        
+        // Filter variables
+        let currentFilter = 'all';
+        
+        // Filter items by category
+        function filterItems(category) {
+            currentFilter = category;
+            
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.filter === category);
+            });
+            
+            applyFilter(category);
+        }
+        
+        function applyFilter(category) {
+            const items = document.querySelectorAll('.item-row');
+            const emptyState = document.getElementById('emptyState');
+            const tableHeader = document.getElementById('tableHeader');
+            let visibleItems = 0;
+            
+            items.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'flex';
+                    visibleItems++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Always keep the table header visible, even if no items in the category
+            emptyState.style.display = 'none';
+            tableHeader.style.display = 'flex';
+            
+            // If no items at all (not just in the filtered category), show empty state
+            if (items.length === 0) {
+                emptyState.style.display = 'flex';
+                tableHeader.style.display = 'none';
+            }
+        }
+        
+        // Sort variables
+        let currentSort = null;
+        let sortDirection = 'asc';
+        
+        // Sort items by price
+        function sortItems(type) {
+            if (currentSort === type) {
+                // Toggle direction
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort = type;
+                sortDirection = 'asc';
+            }
+            
+            // Update sort button text
+            const sortBtn = document.querySelector('.sort-btn');
+            sortBtn.textContent = `Sort by: Price ${sortDirection === 'asc' ? '↑' : '↓'}`;
+            
+            const itemsList = document.getElementById('itemsList');
+            const items = Array.from(itemsList.querySelectorAll('.item-row'));
+            
+            items.sort((a, b) => {
+                const aValue = parseFloat(a.dataset.price);
+                const bValue = parseFloat(b.dataset.price);
+                
+                return sortDirection === 'asc' ? aValue - bValue : bValue - aValue;
+            });
+            
+            // Reorder in DOM
+            items.forEach(item => itemsList.appendChild(item));
+            
+            // Renumber
+            const numbers = document.querySelectorAll('.item-number');
+            numbers.forEach((num, i) => {
+                num.textContent = i + 1;
+            });
+        }
+        
+        // Clear all favorites
+        function clearAllFavorites() {
+            // Confirm before clearing
+            if (!confirm('Are you sure you want to clear all favorites?')) {
+                return;
+            }
+            
+            // Clear localStorage
+            localStorage.setItem('favorites', JSON.stringify([]));
+            
+            // Reload favorites
+            loadFavorites();
+            
+            // Show toast
+            showToast('All favorites cleared');
+        }
+        
+        // Share favorites (placeholder)
+        function shareFavorites() {
+            showToast('Sharing feature coming soon!');
+        }
+        
+        // Toast notification function
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Trigger animation
+            setTimeout(() => toast.classList.add('show'), 10);
+            
+            // Remove after animation
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // Update cart badge
+        function updateCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartBadge = document.querySelector('.cart-badge');
+            
+            if (cartBadge) {
+                cartBadge.textContent = cart.length;
+                cartBadge.style.display = cart.length > 0 ? 'flex' : 'none';
+            }
+        }
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load favorites
+            loadFavorites();
+            
+            // Update cart badge
+            updateCartBadge();
+            
+            // Add event listeners to filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => filterItems(btn.dataset.filter));
+            });
+            
+            // Add event listener to sort button
+            document.querySelector('.sort-btn').addEventListener('click', () => sortItems('price'));
+            
+            // Add event listeners to action buttons
+            document.querySelector('.clear-btn').addEventListener('click', clearAllFavorites);
+            document.querySelector('.share-btn').addEventListener('click', shareFavorites);
+        });
+    </script>

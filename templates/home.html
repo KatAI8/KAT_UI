@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kat AI - Your Personal Style Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/unified.css">
+    <style>
+        :root {
+            --primary-bg: #1e1a22;
+            --secondary-bg: #2a2532;
+            --accent-color: #c8ff00;
+            --light-text: #ffffff;
+            --dark-text: #1e1a22;
+            --muted-text: #a0a0a0;
+            --glass-bg: rgba(42, 37, 50, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: rgba(0, 0, 0, 0.3);
+            --chat-width: 30%;
+            --product-width: 70%;
+            --gradient-start: #1e1a22;
+            --gradient-end: #2a2532;
+            --chat-bg: #1e1a22;
+            --user-message-bg: #3c3641;
+            --assistant-message-bg: #332d3b;
+            --sidebar-bg: #1e1a22;
+            --bubble-bg: rgba(42, 37, 50, 0.7);
+            --user-bubble-bg: rgba(30, 26, 34, 0.9);
+            --button-bg: #c8ff00;
+            --card-border: #3c3641;
+            --input-bg: #332d3b;
+            --hover-bg: #3c3641;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--primary-bg);
+            box-shadow: 0 0 20px var(--glass-shadow);
+        }
+
+        .app-header {
+            background: var(--primary-bg);
+            color: var(--light-text);
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px var(--glass-shadow);
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .app-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        
+        .text-logo {
+            font-size: 18px;
+            font-weight: bold;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--light-text);
+        }
+        
+        .text-logo-subtitle {
+            font-size: 10px;
+            opacity: 0.9;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--accent-color);
+        }
+
+        .app-title {
+            font-size: 15.4px;
+            font-weight: bold;
+            margin-bottom: 3px;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--light-text);
+        }
+
+        .app-subtitle {
+            font-size: 8.4px;
+            opacity: 0.9;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--accent-color);
+        }
+
+        .compare-btn {
+            position: absolute;
+            right: 26px;
+            bottom: -14px;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            color: var(--light-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .compare-btn:hover {
+            color: var(--accent-color);
+            transform: scale(1.05) translateY(-2px);
+        }
+
+        .compare-btn svg {
+            width: 20px;
+            height: 20px;
+            z-index: 10;
+            position: relative;
+        }
+
+        .compare-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 13px;
+            height: 13px;
+            background: var(--accent-color);
+            color: var(--dark-text);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 7px;
+            font-weight: bold;
+            font-family: 'Space Grotesk', sans-serif;
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+            z-index: 5;
+        }
+
+        .compare-badge.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Chat Section - 30% width */
+        .chat-section {
+            width: var(--chat-width);
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            background: var(--chat-bg);
+            margin-bottom: 90px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 22.5px;
+            /* Visible scrollbar styling */
+            scrollbar-width: thin; /* Firefox */
+            -ms-overflow-style: auto; /* Internet Explorer 10+ */
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 5px; /* Width of the scrollbar */
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(42, 37, 50, 0.5); /* Track color */
+            border-radius: 10px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c8ff00; /* Lime green scrollbar color */
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 12px;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease-out;
+            font-family: 'Space Grotesk', sans-serif;
+            color: var(--light-text);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            word-break: break-word;
+        }
+
+        .user-message {
+            background: var(--accent-color);
+            color: var(--dark-text);
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            max-width: 85%;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+        }
+
+        .ai-message {
+            background: var(--assistant-message-bg);
+            color: var(--light-text);
+            align-self: flex-start;
+            border: 1px solid transparent;
+            border-bottom-left-radius: 4px;
+            max-width: 85%;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            hyphens: auto;
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            color: #888;
+            font-style: italic;
+            background: transparent;
+            border: none;
+            padding: 4px 8px;
+            font-size: 10.08px;
+            font-family: 'Space Grotesk', sans-serif;
+            display: none;
+        }
+
+        .chat-input-area {
+            padding: 15px;
+            background: var(--chat-bg);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            background: var(--glass-bg);
+            color: var(--light-text);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .chat-input:focus {
+            border-color: transparent;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+        }
+
+        .send-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: var(--accent-color);
+            color: var(--dark-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background: #a6d400;
+            transform: translateY(-1px);
+        }
+
+        .upload-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #333333;
+            border-radius: 50%;
+            background: #111111;
+            color: var(--accent-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 12px;
+        }
+
+        .upload-btn:hover {
+            background: #222222;
+            border-color: var(--accent-color);
+        }
+
+        /* Compare Modal */
+        .compare-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .compare-content {
+            background: var(--secondary-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 80%;
+            max-height: 80%;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .compare-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .compare-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--light-text);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 20px;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #c8ff00;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .compare-item {
+            background: var(--primary-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .compare-item-name {
+            color: var(--light-text);
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .compare-item-brand {
+            color: var(--accent-color);
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .compare-item-price {
+            color: var(--accent-color);
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* Recommendations Section - 70% width */
+        .recommendations-section {
+            width: var(--product-width);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--primary-bg);
+            padding: 0;
+        }
+
+        .products-container {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            /* Hide scrollbar */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* Internet Explorer 10+ */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .products-container::-webkit-scrollbar {
+            display: none; /* WebKit */
+        }
+
+        .products-grid {
+            display: grid;
+            /* grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 1fr); */
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            row-gap: 25px;
+            column-gap: 25px;
+            margin-bottom: 20px;
+            max-width: 100%;
+            flex: 1;
+        }
+
+        .product-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+            aspect-ratio: 1 / 1.5789;
+            display: flex;
+            flex-direction: column;
+            max-width: 100%;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px var(--glass-shadow);
+            border-color: var(--accent-color);
+        }
+
+        .product-image {
+            flex: 1;
+            background: var(--glass-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-color);
+            font-size: 14px;
+            position: relative;
+            overflow: hidden;
+            /* height: 220px;
+            max-height: 220px; */
+            padding: 0;
+            margin: 0;
+        }
+        
+        .product-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(30, 26, 34, 0.8), transparent);
+            z-index: 25;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 82%;
+            object-fit: contain;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            background-color: #2a2532;
+            padding: 3px;
+        }
+        
+        .image-fallback {
+            z-index: 0;
+            position: absolute;
+            opacity: 0;
+        }
+
+        .product-actions {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 30;
+            height: 30px;
+            background: transparent;
+        }
+
+        .action-left {
+            display: flex;
+            gap: 4px;
+        }
+
+        .action-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .action-right {
+            display: flex;
+        }
+
+        .cross-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--light-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 3px rgba(0,0,0,0.8);
+        }
+
+        .cross-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .cross-btn:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .action-btn {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--light-text);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 3px rgba(0,0,0,0.8);
+        }
+
+        .heart-btn svg, .star-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .action-btn:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .action-btn.liked {
+            color: var(--accent-color);
+        }
+
+        .action-btn.starred {
+            color: var(--accent-color);
+        }
+
+        .product-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            /* height: 35%; */
+            padding: 10px 12px;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            color: var(--light-text);
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .product-name {
+            font-size: 12.6px;
+            /* font-weight: bold; */
+            margin-bottom: 2px;
+            line-height: 1.2;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .product-brand {
+            font-size: 12.1px;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .product-price {
+            /* font-weight: 600; */
+            font-size: 14px;
+            color: var(--accent-color);
+        }
+
+        .price-cart-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-icon {
+            width: 26px;
+            height: 26px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--light-text);
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .cart-icon.added {
+            color: var(--accent-color);
+        }
+
+        .cart-icon:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+        
+        .cart-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .app-title {
+                font-size: 15.4px;
+            }
+            
+            .app-subtitle {
+                font-size: 8.4px;
+            }
+
+            .compare-btn {
+                position: absolute;
+                right: 17px;
+                bottom: -8px;
+                width: 36px;
+                height: 36px;
+                z-index: 10;
+            }
+
+            .compare-btn svg {
+                width: 17px;
+                height: 17px;
+            }
+
+            .compare-badge {
+                width: 12px;
+                height: 12px;
+                font-size: 6px;
+                top: 1px;
+                right: 1px;
+                z-index: 5;
+            }
+
+            .compare-btn:hover {
+                transform: scale(1.05);
+            }
+            
+            .chat-section {
+                width: 100%;
+                height: 36vh;
+                max-height: 36vh;
+                min-width: auto;
+                order: 2;
+            }
+            
+            .recommendations-section {
+                width: 100%;
+                height: 64vh;
+                order: 1;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                padding: 0 10px;
+            }
+            
+            .product-card {
+                max-width: none;
+                margin: 0;
+            }
+            
+            .app-title {
+                font-size: 15.4px;
+            }
+            
+            .app-subtitle {
+                font-size: 8.4px;
+            }
+            .cross-btn, .action-btn {
+                width: 26px;
+                height: 26px;
+                background: rgba(0, 0, 0, 0.7);
+                border-radius: 50%;
+                backdrop-filter: blur(10px);
+            }
+            
+            .cross-btn svg, .action-btn svg {
+                width: 14px;
+                height: 14px;
+            }
+            
+            .cart-icon {
+                width: 28px;
+                height: 28px;
+                background: rgba(0, 0, 0, 0.7);
+                border-radius: 50%;
+                backdrop-filter: blur(10px);
+            }
+            
+            /* Mobile chat bubbles keep proportional sizing */
+            .message {
+                font-size: 1.35vh;
+                padding: 0.9vh 1.35vh;
+                border-radius: 1.08vh;
+                line-height: 1.1;
+            }
+            
+            .chat-input {
+                font-size: 1.35vh;
+                padding: 0.9vh 1.35vh;
+                border-radius: 1.62vh;
+            }
+            
+            .send-btn, .upload-btn {
+                width: 4.175vh;
+                height: 4.175vh;
+                font-size: 1.392vh;
+            }
+            
+            .send-btn svg, .upload-btn svg {
+                width: 1.125vh;
+                height: 1.125vh;
+            }
+            
+            .typing-indicator {
+                font-size: 1.125vh;
+                padding: 0.9vh 1.35vh;
+                border-radius: 1.08vh;
+            }
+            
+            /* Better spacing and padding */
+            .products-container {
+                padding: 15px 10px;
+            }
+            
+            .chat-messages {
+                padding: 4.55vh 1vh 1vh 1vh;
+                gap: 3vh;
+            }
+            
+            .chat-input-area {
+                padding: 1vh;
+                gap: 0.8vh;
+            }
+            
+            /* Touch feedback */
+            .product-card:active {
+                transform: scale(0.98);
+            }
+            
+            .action-btn:active, .cross-btn:active {
+                transform: scale(0.9);
+            }
+            
+            .send-btn:active, .upload-btn:active {
+                transform: scale(0.95);
+            }
+            
+            /* Hide text labels on very small screens */
+            .product-image {
+                font-size: 0;
+            }
+
+            .compare-content {
+                max-width: 95%;
+                max-height: 90%;
+                padding: 15px;
+            }
+
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .app-title {
+                font-size: 12.6px;
+            }
+            
+            .app-subtitle {
+                font-size: 7.7px;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                padding: 0 8px;
+            }
+            
+            .chat-section {
+                height: 36vh;
+                max-height: 36vh;
+            }
+            
+            .recommendations-section {
+                height: 64vh;
+            }
+            
+            /* Small mobile screens - even smaller icons */
+            .cross-btn, .action-btn {
+                width: 12px !important;
+                height: 12px !important;
+                background: rgba(0, 0, 0, 0.7);
+                border-radius: 50%;
+                backdrop-filter: blur(10px);
+            }
+            
+            .cross-btn svg, .action-btn svg {
+                width: 8px !important;
+                height: 8px !important;
+            }
+            
+            .cart-icon {
+                width: 16px !important;
+                height: 16px !important;
+                background: rgba(0, 0, 0, 0.7);
+                border-radius: 50%;
+                backdrop-filter: blur(10px);
+            }
+            
+            .cart-icon svg {
+                width: 10px !important;
+                height: 10px !important;
+            }
+            .product-name {
+                font-size: 6px !important;
+                line-height: 1.1 !important;
+                margin-bottom: 1px !important;
+            }
+            
+            .product-brand {
+                font-size: 5px !important;
+                line-height: 1.1 !important;
+                margin-bottom: 1px !important;
+            }
+            
+            .product-price {
+                font-size: 7px !important;
+                line-height: 1.1 !important;
+            }
+            
+            .product-info {
+                padding: 6px !important;
+            }
+            
+            .send-btn, .upload-btn {
+                width: 3.654vh;
+                height: 3.654vh;
+                font-size: 1.113vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- App Header -->
+        <div class="app-header">
+            <div class="app-logo">
+                <div class="text-logo">Kat AI</div>
+                <div class="text-logo-subtitle">Your Personal Style Assistant</div>
+            </div>
+            <div class="nav-buttons">
+                <a href="/favorites/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    Favorites
+                </a>
+                <a href="/cart/" class="nav-button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                        <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                    </svg>
+                    Cart
+                </a>
+            </div>
+            <!-- Shopping bag button commented out as requested -->
+            <!--
+            <button class="compare-btn" id="compareBtn">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M4 7h16v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M8 7V5a4 4 0 0 1 8 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span class="compare-badge" id="compareBadge">0</span>
+            </button>
+            -->
+        </div>
+
+        <!-- Compare Modal -->
+        <div class="compare-modal" id="compareModal">
+            <div class="compare-content">
+                <div class="compare-header">
+                    <h3 class="compare-title">Shopping Bag</h3>
+                    <button class="close-btn" id="closeCompareBtn">&times;</button>
+                </div>
+                <div class="compare-grid" id="compareGrid">
+                    <div style="color: #888; text-align: center; grid-column: 1/-1; padding: 40px;">
+                        No items in your bag yet. Click the bag icons on products to add them here!
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Chat Section - 30% width -->
+            <div class="chat-section">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        Hi! I'm your personal fashion AI assistant. I can help you discover new styles, create outfits, and find pieces that match your taste. Star items you'd like to discuss and I'll help you style them! What would you like to explore today?
+                    </div>
+                    <div class="message user-message">
+                        Show me running shoes for men under $200 from Adidas, Nike and On
+                    </div>
+                    <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                        Kat is typing...
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" placeholder="Ask me about styling, trends, or find similar items..." id="chatInput">
+                    <button class="send-btn" id="sendBtn">➤</button>
+                    <button class="upload-btn" id="uploadBtn" title="Upload Image">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23 19C23 20.1 22.1 21 21 21H3C1.9 21 1 20.1 1 19V8C1 6.9 1.9 6 3 6H7L9 4H15L17 6H21C22.1 6 23 6.9 23 8V19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="12" cy="13" r="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recommendations Section - 70% width -->
+            <div class="recommendations-section">
+                <div class="products-container">
+                    <div class="products-grid" id="productsGrid">
+                        <!-- Row 1 -->
+                        <div class="product-card" data-category="tops" data-product-id="product1">
+                            <div class="product-image">
+                                <div class="product-actions">
+                                    <div class="action-left">
+                                        <button class="action-btn cross-btn" data-action="cross">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-center">
+                                        <button class="action-btn star-btn" data-action="star">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-right">
+                                        <button class="action-btn heart-btn" data-action="heart">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <img src="{% static 'images/products/galaxy-7.avif' %}" alt="Galaxy 7 Running Shoes">
+                                <span class="image-fallback">Galaxy 7 Running Shoes</span>
+                            </div>
+                            <div class="product-info">
+                                <a href="/product/1" style="text-decoration: none; color: inherit;">
+                                    <div class="product-name">Galaxy 7 Running Shoes</div>
+                                    <div class="product-brand">Adidas • Running</div>
+                                </a>
+                                <div class="price-cart-section">
+                                    <div class="product-price">$80</div>
+                                    <button class="cart-icon" onclick="addToCart(1, event)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                            <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-card" data-category="shoes" data-product-id="product6">
+                            <div class="product-image">
+                                <div class="product-actions">
+                                    <div class="action-left">
+                                        <button class="action-btn cross-btn" data-action="cross">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-center">
+                                        <button class="action-btn star-btn" data-action="star">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-right">
+                                        <button class="action-btn heart-btn" data-action="heart">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <img src="{% static 'images/products/adizero-sl.avif' %}" alt="Adizero SL2">
+                                <span class="image-fallback">Adizero SL2</span>
+                            </div>
+                            <div class="product-info">
+                                <a href="/product/2" style="text-decoration: none; color: inherit;">
+                                    <div class="product-name">Adizero SL2</div>
+                                    <div class="product-brand">Adidas • Running</div>
+                                </a>
+                                <div class="price-cart-section">
+                                    <div class="product-price">$120</div>
+                                    <button class="cart-icon" onclick="addToCart(2, event)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                            <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-card" data-category="accessories" data-product-id="product4">
+                            <div class="product-image">
+                                <div class="product-actions">
+                                    <div class="action-left">
+                                        <button class="action-btn cross-btn" data-action="cross">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-center">
+                                        <button class="action-btn star-btn" data-action="star">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-right">
+                                        <button class="action-btn heart-btn" data-action="heart">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <img src="{% static 'images/products/nike_zoom_fly6.avif' %}" alt="Zoom Fly 6">
+                                <span class="image-fallback">Zoom Fly 6</span>
+                            </div>
+                            <div class="product-info">
+                                <a href="/product/3" style="text-decoration: none; color: inherit;">
+                                    <div class="product-name">Zoom Fly 6</div>
+                                    <div class="product-brand">Nike • Running</div>
+                                </a>
+                                <div class="price-cart-section">
+                                    <div class="product-price">$160</div>
+                                    <button class="cart-icon" onclick="addToCart(3, event)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                            <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 2 -->
+                        <div class="product-card" data-category="tops" data-product-id="product2">
+                            <div class="product-image">
+                                <div class="product-actions">
+                                    <div class="action-left">
+                                        <button class="action-btn cross-btn" data-action="cross">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-center">
+                                        <button class="action-btn star-btn" data-action="star">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-right">
+                                        <button class="action-btn heart-btn" data-action="heart">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <img src="{% static 'images/products/nike_zoom.avif' %}" alt="Zoom Rival Fly 4">
+                                <span class="image-fallback">Zoom Rival Fly 4</span>
+                            </div>
+                            <div class="product-info">
+                                <a href="/product/4" style="text-decoration: none; color: inherit;">
+                                    <div class="product-name">Zoom Rival Fly 4</div>
+                                    <div class="product-brand">Nike • Running</div>
+                                </a>
+                                <div class="price-cart-section">
+                                    <div class="product-price">$105</div>
+                                    <button class="cart-icon" onclick="addToCart(4, event)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                            <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-card" data-category="tops" data-product-id="product3">
+                            <div class="product-image">
+                                <div class="product-actions">
+                                    <div class="action-left">
+                                        <button class="action-btn cross-btn" data-action="cross">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-center">
+                                        <button class="action-btn star-btn" data-action="star">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-right">
+                                        <button class="action-btn heart-btn" data-action="heart">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <img src="{% static 'images/products/cloudrunner-2.avif' %}" alt="Cloudrunner 2">
+                                <span class="image-fallback">Cloudrunner 2</span>
+                            </div>
+                            <div class="product-info">
+                                <a href="/product/5" style="text-decoration: none; color: inherit;">
+                                    <div class="product-name">Cloudrunner 2</div>
+                                    <div class="product-brand">On • Running</div>
+                                </a>
+                                <div class="price-cart-section">
+                                    <div class="product-price">$149.99</div>
+                                    <button class="cart-icon" onclick="addToCart(5, event)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                            <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3 - Additional Product -->
+                        <div class="product-card" data-category="tops" data-product-id="product4">
+                            <div class="product-image">
+                                <div class="product-actions">
+                                    <div class="action-left">
+                                        <button class="action-btn cross-btn" data-action="cross">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-center">
+                                        <button class="action-btn star-btn" data-action="star">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="action-right">
+                                        <button class="action-btn heart-btn" data-action="heart">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                                <img src="{% static 'images/products/cloudflow-5.avif' %}" alt="Cloudflow 5">
+                                <span class="image-fallback">Cloudflow 5</span>
+                            </div>
+                            <div class="product-info">
+                                <a href="/product/6" style="text-decoration: none; color: inherit;">
+                                    <div class="product-name">Cloudflow 5</div>
+                                    <div class="product-brand">On • Running</div>
+                                </a>
+                                <div class="price-cart-section">
+                                    <div class="product-price">$149.99</div>
+                                    <button class="cart-icon" onclick="addToCart(6, event)">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M20 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z" fill="currentColor"/>
+                                            <path d="M8 5V3c0-1.1.9-2 2-2h4c1.1 0 2 .9 2 2v2" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Stats tracking
+        let stats = {
+            liked: 0,
+            starred: 0,
+            viewed: 6
+        };
+
+        // Compare items tracking
+        let compareItems = [];
+
+        // Starred items for AI discussion
+        let starredItems = [];
+
+        // Mobile detection
+        const isMobile = window.innerWidth <= 768;
+        
+        // Touch gesture handling for mobile
+        let touchStartX = 0;
+        let touchStartY = 0;
+        
+        // New tile data for replacement
+        const newTileData = [
+            {
+                name: "Silk Slip Dress",
+                brand: "Reformation • Evening",
+                price: "$198",
+                category: "dresses",
+                description: "Elegant Silk"
+            },
+            {
+                name: "Wool Trench Coat",
+                brand: "COS • Outerwear",
+                price: "$295",
+                category: "outerwear",
+                description: "Classic Trench"
+            },
+            {
+                name: "Leather Ankle Boots",
+                brand: "Acne Studios • Footwear",
+                price: "$420",
+                category: "shoes",
+                description: "Statement Boots"
+            },
+            {
+                name: "Cashmere Scarf",
+                brand: "Toteme • Accessories",
+                price: "$180",
+                category: "accessories",
+                description: "Luxury Scarf"
+            },
+            {
+                name: "Wide Leg Trousers",
+                brand: "Ganni • Bottoms",
+                price: "$225",
+                category: "bottoms",
+                description: "Modern Tailoring"
+            }
+        ];
+        
+        let newTileIndex = 0;
+
+        // Update starred items for AI discussion
+        function updateStarredItems() {
+            const starredButtons = document.querySelectorAll('.star-btn.starred');
+            starredItems = [];
+            
+            starredButtons.forEach(btn => {
+                const card = btn.closest('.product-card');
+                const item = {
+                    name: card.querySelector('.product-name').textContent,
+                    brand: card.querySelector('.product-brand').textContent,
+                    price: card.querySelector('.product-price').textContent,
+                    category: card.getAttribute('data-category')
+                };
+                starredItems.push(item);
+            });
+        }
+
+        // Compare functionality (for shopping bag)
+        function updateCompareItems() {
+            const cartItems = document.querySelectorAll('.cart-icon.added');
+            compareItems = [];
+            
+            cartItems.forEach(cartIcon => {
+                const card = cartIcon.closest('.product-card');
+                const item = {
+                    name: card.querySelector('.product-name').textContent,
+                    brand: card.querySelector('.product-brand').textContent,
+                    price: card.querySelector('.product-price').textContent,
+                    type: 'cart'
+                };
+                compareItems.push(item);
+            });
+            
+            const badge = document.getElementById('compareBadge');
+            badge.textContent = compareItems.length;
+            
+            if (compareItems.length > 0) {
+                badge.classList.add('show');
+            } else {
+                badge.classList.remove('show');
+            }
+            
+            updateCompareGrid();
+        }
+
+        function updateCompareGrid() {
+            const grid = document.getElementById('compareGrid');
+            
+            if (compareItems.length === 0) {
+                grid.innerHTML = '<div style="color: #888; text-align: center; grid-column: 1/-1; padding: 40px;">No items in your bag yet. Click the bag icons on products to add them here!</div>';
+                return;
+            }
+            
+            grid.innerHTML = '';
+            
+            compareItems.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'compare-item';
+                itemDiv.innerHTML = `
+                    <div class="compare-item-name">${item.name}</div>
+                    <div class="compare-item-brand">${item.brand}</div>
+                    <div class="compare-item-price">${item.price}</div>
+                    <div style="margin-top: 8px; font-size: 8px; color: var(--accent-color);">
+                        🛍️ In Bag
+                    </div>
+                `;
+                grid.appendChild(itemDiv);
+            });
+        }
+
+        // Compare modal functionality
+        const compareBtn = document.getElementById('compareBtn');
+        const compareModal = document.getElementById('compareModal');
+        const closeCompareBtn = document.getElementById('closeCompareBtn');
+
+        // Only add event listeners if the elements exist
+        if (compareBtn) {
+            compareBtn.addEventListener('click', function() {
+                updateCompareItems();
+                compareModal.style.display = 'flex';
+                
+                if (compareItems.length > 0) {
+                    addAIMessage(`Great! You have ${compareItems.length} items in your shopping bag. I can help you style these pieces together!`);
+                }
+            });
+        }
+
+        if (closeCompareBtn) {
+            closeCompareBtn.addEventListener('click', function() {
+                compareModal.style.display = 'none';
+            });
+        }
+
+        if (compareModal) {
+            compareModal.addEventListener('click', function(e) {
+                if (e.target === compareModal) {
+                    compareModal.style.display = 'none';
+                }
+            });
+        }
+
+        // Product interaction handlers
+        document.querySelectorAll('.action-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const action = this.dataset.action;
+                const card = this.closest('.product-card');
+                const productName = card.querySelector('.product-name').textContent;
+                
+                // Add haptic feedback on mobile (if supported)
+                if (navigator.vibrate && isMobile) {
+                    navigator.vibrate(50);
+                }
+                
+                if (action === 'heart') {
+                    // Get favorites from localStorage
+                    let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+                    const card = this.closest('.product-card');
+                    const productId = card.getAttribute('data-product-id') || '1';
+                    const productName = card.querySelector('.product-name').textContent;
+                    const productBrand = card.querySelector('.product-brand').textContent;
+                    const productPrice = card.querySelector('.product-price').textContent;
+                    
+                    // Check if product is already in favorites
+                    const existingIndex = favorites.findIndex(item => item.id === productId);
+                    
+                    if (existingIndex === -1) {
+                        // Add to favorites
+                        this.classList.add('liked');
+                        const svg = this.querySelector('svg');
+                        svg.setAttribute('fill', 'currentColor');
+                        svg.setAttribute('stroke', 'none');
+                        
+                        // Create favorite item object
+                        const favoriteItem = {
+                            id: productId,
+                            name: productName,
+                            brand: productBrand,
+                            price: productPrice,
+                            category: card.getAttribute('data-category') || 'clothing',
+                            description: `${productBrand} ${productName}`,
+                            image: `product-${productId}`
+                        };
+                        
+                        // Add to localStorage
+                        favorites.push(favoriteItem);
+                        localStorage.setItem('favorites', JSON.stringify(favorites));
+                        
+                        stats.liked++;
+                        addAIMessage(`Great choice! The ${productName} is now in your favorites. It would pair beautifully with other items in your collection.`);
+                    } else {
+                        // Remove from favorites
+                        this.classList.remove('liked');
+                        const svg = this.querySelector('svg');
+                        svg.setAttribute('fill', 'none');
+                        svg.setAttribute('stroke', 'currentColor');
+                        
+                        // Remove from localStorage
+                        favorites.splice(existingIndex, 1);
+                        localStorage.setItem('favorites', JSON.stringify(favorites));
+                        
+                        stats.liked--;
+                        addAIMessage(`Removed ${productName} from favorites. Let me know if you'd like similar alternatives!`);
+                    }
+                    
+                } else if (action === 'star') {
+                    this.classList.toggle('starred');
+                    const svg = this.querySelector('svg');
+                    if (this.classList.contains('starred')) {
+                        svg.setAttribute('fill', 'currentColor');
+                        svg.setAttribute('stroke', 'none');
+                        stats.starred++;
+                        updateStarredItems();
+                        addAIMessage(`Perfect! I've starred the ${productName} for our discussion. Ask me anything about styling this piece, finding similar items, or how to incorporate it into outfits!`);
+                    } else {
+                        svg.setAttribute('fill', 'none');
+                        svg.setAttribute('stroke', 'currentColor');
+                        stats.starred--;
+                        updateStarredItems();
+                        addAIMessage(`Unstarred ${productName}. Feel free to star any items you'd like to discuss!`);
+                    }
+                    
+                } else if (action === 'cross') {
+                    // Swipe out animation
+                    card.style.transform = 'translateX(-100%)';
+                    card.style.opacity = '0';
+                    card.style.transition = 'all 0.4s ease-out';
+                    
+                    setTimeout(() => {
+                        // Replace with new tile
+                        replaceProductTile(card);
+                        addAIMessage(`Removed ${productName}. Here's something new for you!`);
+                        updateCompareItems();
+                        updateStarredItems();
+                    }, 400);
+                }
+            });
+        });
+
+        // Cart icon functionality using event delegation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ensure all product cards have unique IDs
+            const productCards = document.querySelectorAll('.product-card');
+            productCards.forEach((card, index) => {
+                if (!card.getAttribute('data-product-id')) {
+                    card.setAttribute('data-product-id', 'product' + (index + 1));
+                }
+            });
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('cart-icon') || e.target.closest('.cart-icon')) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                const cartIcon = e.target.classList.contains('cart-icon') ? e.target : e.target.closest('.cart-icon');
+                const card = cartIcon.closest('.product-card');
+                const productName = card.querySelector('.product-name').textContent;
+                const productBrand = card.querySelector('.product-brand').textContent;
+                const productPrice = card.querySelector('.product-price').textContent;
+                const productId = card.getAttribute('data-product-id') || '1';
+                
+                // Add haptic feedback on mobile (if supported)
+                if (navigator.vibrate && isMobile) {
+                    navigator.vibrate(50);
+                }
+                
+                // Get cart from localStorage
+                let cart = JSON.parse(localStorage.getItem('cart')) || [];
+                
+                // Check if item is already in cart
+                const existingItemIndex = cart.findIndex(item => item.id === productId);
+                
+                if (existingItemIndex === -1) {
+                    // Add to cart
+                    cartIcon.classList.add('added');
+                    cartIcon.style.color = '#c8ff00';
+                    
+                    // Create cart item object
+                    const cartItem = {
+                        id: productId,
+                        name: productName,
+                        brand: productBrand,
+                        price: productPrice,
+                        quantity: 1,
+                        image: `product-${productId}`
+                    };
+                    
+                    // Add to localStorage
+                    cart.push(cartItem);
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    
+                    addAIMessage(`Added ${productName} to your shopping bag! Click the bag icon in the header to view all items.`);
+                } else {
+                    // Remove from cart
+                    cartIcon.classList.remove('added');
+                    cartIcon.style.color = '#fff';
+                    
+                    // Remove from localStorage
+                    cart.splice(existingItemIndex, 1);
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    
+                    addAIMessage(`Removed ${productName} from your shopping bag.`);
+                }
+                
+                // Update the compare items immediately
+                const cartItems = document.querySelectorAll('.cart-icon.added');
+                compareItems = [];
+                
+                cartItems.forEach(item => {
+                    const itemCard = item.closest('.product-card');
+                    const itemData = {
+                        name: itemCard.querySelector('.product-name').textContent,
+                        brand: itemCard.querySelector('.product-brand').textContent,
+                        price: itemCard.querySelector('.product-price').textContent,
+                        type: 'cart'
+                    };
+                    compareItems.push(itemData);
+                });
+                
+                // Update cart badge
+                updateCartBadge();
+                
+                updateCompareGrid();
+            }
+        });
+
+        // Function to replace product tile with new content
+        function replaceProductTile(oldCard) {
+            if (newTileIndex >= newTileData.length) {
+                newTileIndex = 0;
+            }
+            
+            const newTile = newTileData[newTileIndex];
+            newTileIndex++;
+            
+            // Generate a unique product ID for the new tile
+            const newProductId = 'product' + Math.floor(Math.random() * 10000);
+            
+            // Update tile content
+            oldCard.querySelector('.product-name').textContent = newTile.name;
+            oldCard.querySelector('.product-brand').textContent = newTile.brand;
+            oldCard.querySelector('.product-price').textContent = newTile.price;
+            oldCard.querySelector('.product-image').lastChild.textContent = newTile.description;
+            oldCard.setAttribute('data-category', newTile.category);
+            oldCard.setAttribute('data-product-id', newProductId);
+            
+            // Reset button states
+            const heartBtn = oldCard.querySelector('.heart-btn');
+            const starBtn = oldCard.querySelector('.star-btn');
+            const cartIcon = oldCard.querySelector('.cart-icon');
+            
+            heartBtn.classList.remove('liked');
+            starBtn.classList.remove('starred');
+            cartIcon.classList.remove('added');
+            
+            const heartSvg = heartBtn.querySelector('svg');
+            const starSvg = starBtn.querySelector('svg');
+            
+            heartSvg.setAttribute('fill', 'none');
+            heartSvg.setAttribute('stroke', 'currentColor');
+            starSvg.setAttribute('fill', 'none');
+            starSvg.setAttribute('stroke', 'currentColor');
+            
+            cartIcon.style.color = '#fff';
+            
+            // Slide in animation
+            oldCard.style.transform = 'translateX(100%)';
+            oldCard.style.opacity = '0';
+            
+            setTimeout(() => {
+                oldCard.style.transform = 'translateX(0)';
+                oldCard.style.opacity = '1';
+                oldCard.style.transition = 'all 0.4s ease-out';
+            }, 50);
+        }
+
+        // Add swipe gesture for mobile cards
+        if (isMobile) {
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.addEventListener('touchstart', function(e) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }, { passive: true });
+                
+                card.addEventListener('touchend', function(e) {
+                    if (!touchStartX || !touchStartY) return;
+                    
+                    const touchEndX = e.changedTouches[0].clientX;
+                    const touchEndY = e.changedTouches[0].clientY;
+                    
+                    const diffX = touchStartX - touchEndX;
+                    const diffY = touchStartY - touchEndY;
+                    
+                    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+                        if (diffX > 0) {
+                            const productName = card.querySelector('.product-name').textContent;
+                            
+                            card.style.transform = 'translateX(-100%)';
+                            card.style.opacity = '0';
+                            card.style.transition = 'all 0.4s ease-out';
+                            
+                            setTimeout(() => {
+                                replaceProductTile(card);
+                                addAIMessage(`Swiped away ${productName}. Here's something new for you!`);
+                                updateCompareItems();
+                                updateStarredItems();
+                            }, 400);
+                        }
+                    }
+                    
+                    touchStartX = 0;
+                    touchStartY = 0;
+                }, { passive: true });
+            });
+        }
+
+        // Chat functionality
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        function addUserMessage(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user-message';
+            messageDiv.textContent = message;
+            chatMessages.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addAIMessage(message) {
+            typingIndicator.textContent = 'Kat is typing...';
+            typingIndicator.style.display = 'block';
+            scrollToBottom();
+            
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message ai-message';
+                messageDiv.textContent = message;
+                chatMessages.appendChild(messageDiv);
+                scrollToBottom();
+                
+                const messages = chatMessages.querySelectorAll('.message');
+                if (messages.length > 10) {
+                    messages[0].remove();
+                }
+            }, 1500);
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (message) {
+                addUserMessage(message);
+                chatInput.value = '';
+                
+                if (navigator.vibrate && isMobile) {
+                    navigator.vibrate(30);
+                }
+                
+                let aiResponse = generateAIResponse(message);
+                addAIMessage(aiResponse);
+            }
+        }
+
+        function generateAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Check if user is asking about starred items
+            if (lowerMessage.includes('starred') || lowerMessage.includes('star') || lowerMessage.includes('selected')) {
+                if (starredItems.length > 0) {
+                    const itemNames = starredItems.map(item => item.name).join(', ');
+                    return `You have ${starredItems.length} starred items: ${itemNames}. I can help you style any of these pieces, find similar alternatives, or create outfits with them. What would you like to know?`;
+                } else {
+                    return "You haven't starred any items yet. Click the star icon on any product to select it for discussion, and I'll help you with styling ideas!";
+                }
+            }
+            
+            // Check if user is asking about specific starred items
+            for (let item of starredItems) {
+                if (lowerMessage.includes(item.name.toLowerCase()) || lowerMessage.includes(item.brand.toLowerCase().split(' ')[0])) {
+                    return `Great choice with the ${item.name}! This ${item.category} piece is versatile and can be styled multiple ways. Would you like me to suggest outfits, find similar pieces, or discuss how to incorporate it into your wardrobe?`;
+                }
+            }
+            
+            if (lowerMessage.includes('bag') || lowerMessage.includes('shopping')) {
+                return `You have ${compareItems.length} items in your shopping bag! Click the bag icon in the header to view them. I can help you style these pieces together or suggest additional items to complete your looks.`;
+            } else if (lowerMessage.includes('outfit')) {
+                if (starredItems.length > 0) {
+                    return `I can create amazing outfits with your starred items! You've selected some great pieces. Let me suggest how to style them for different occasions.`;
+                } else {
+                    return "I'd love to help you create outfits! First, star some items you're interested in, and I'll show you how to style them together.";
+                }
+            } else if (lowerMessage.includes('style') || lowerMessage.includes('how to wear')) {
+                if (starredItems.length > 0) {
+                    return `Perfect timing! With your starred items, I can suggest multiple styling approaches. These pieces work well for both casual and elevated looks.`;
+                } else {
+                    return "I'm here to help with styling! Star any items you'd like to discuss, and I'll give you specific styling tips and outfit ideas.";
+                }
+            } else if (lowerMessage.includes('similar') || lowerMessage.includes('alternative')) {
+                return "I can definitely find similar items! Tell me which piece you'd like alternatives for, or star an item and I'll suggest similar options in different colors, prices, or brands.";
+            } else if (lowerMessage.includes('color') || lowerMessage.includes('colour')) {
+                return "Color coordination is key to great styling! I can help you understand which colors work well together and suggest pieces that complement your starred items.";
+            } else if (lowerMessage.includes('budget') || lowerMessage.includes('price')) {
+                return "I can help you find great pieces within any budget! Let me know your price range and I'll suggest similar items at different price points.";
+            }
+            
+            return "I'd be happy to help you with that! Star any items you'd like to discuss, and I can provide styling advice, find similar pieces, or help you create complete outfits.";
+        }
+
+        // Upload button functionality
+        const uploadBtn = document.getElementById('uploadBtn');
+        
+        uploadBtn.addEventListener('click', function() {
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+            
+            if (isMobile) {
+                fileInput.setAttribute('capture', 'environment');
+            }
+            
+            fileInput.addEventListener('change', function(e) {
+                if (e.target.files && e.target.files[0]) {
+                    const file = e.target.files[0];
+                    addUserMessage(`📷 Uploaded image: ${file.name}`);
+                    addAIMessage(`I can see your uploaded image! This looks like a great piece. I can help you find similar items in the recommendations or suggest how to style it with your starred pieces.`);
+                }
+            });
+            
+            document.body.appendChild(fileInput);
+            fileInput.click();
+            document.body.removeChild(fileInput);
+        });
+
+        // Handle orientation change on mobile
+        if (isMobile) {
+            window.addEventListener('orientationchange', function() {
+                setTimeout(() => {
+                    scrollToBottom();
+                }, 100);
+            });
+        }
+
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        sendBtn.addEventListener('click', sendMessage);
+
+        // Prevent zoom on input focus on mobile
+        if (isMobile) {
+            chatInput.addEventListener('focus', function() {
+                document.querySelector('meta[name=viewport]').setAttribute('content', 
+                    'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0');
+            });
+            
+            chatInput.addEventListener('blur', function() {
+                document.querySelector('meta[name=viewport]').setAttribute('content', 
+                    'width=device-width, initial-scale=1.0');
+            });
+        }
+
+        // Function to update cart badge based on localStorage cart items
+        function updateCartBadge() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const badge = document.getElementById('compareBadge');
+            badge.textContent = cart.length;
+            
+            if (cart.length > 0) {
+                badge.classList.add('show');
+            } else {
+                badge.classList.remove('show');
+            }
+        }
+        
+        // Function to initialize heart icons based on favorites in localStorage
+        function initializeFavoriteState() {
+            const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const productId = card.getAttribute('data-product-id');
+                const heartBtn = card.querySelector('.action-btn[data-action="heart"]');
+                
+                if (heartBtn && productId) {
+                    const isInFavorites = favorites.some(item => item.id === productId);
+                    if (isInFavorites) {
+                        heartBtn.classList.add('liked');
+                        const svg = heartBtn.querySelector('svg');
+                        svg.setAttribute('fill', 'currentColor');
+                        svg.setAttribute('stroke', 'none');
+                    }
+                }
+            });
+        }
+        
+        // Function to initialize cart icons based on cart in localStorage
+        function initializeCartState() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                const productId = card.getAttribute('data-product-id');
+                const cartIcon = card.querySelector('.cart-icon');
+                
+                if (cartIcon && productId) {
+                    const isInCart = cart.some(item => item.id === productId);
+                    if (isInCart) {
+                        cartIcon.classList.add('added');
+                        cartIcon.style.color = 'var(--accent-color)';
+                    }
+                }
+            });
+        }
+        
+        // Function to toggle favorite status
+        function toggleFavorite(productId, event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            // Get the button and closest product card
+            const btn = event.currentTarget;
+            const card = btn.closest('.product-card');
+            
+            // Get product details
+            const productName = card.querySelector('.product-name').textContent;
+            const productBrand = card.querySelector('.product-brand').textContent;
+            const productPrice = card.querySelector('.product-price').textContent;
+            
+            // Get favorites from localStorage
+            let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+            
+            // Check if product is already in favorites
+            const existingIndex = favorites.findIndex(item => item.id === productId.toString());
+            
+            if (existingIndex === -1) {
+                // Add to favorites
+                btn.classList.add('liked');
+                const svg = btn.querySelector('svg');
+                svg.setAttribute('fill', 'currentColor');
+                svg.setAttribute('stroke', 'none');
+                
+                favorites.push({
+                    id: productId.toString(),
+                    name: productName,
+                    brand: productBrand,
+                    price: productPrice,
+                    category: 'clothing'
+                });
+                
+                // Add haptic feedback on mobile (if supported)
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+            } else {
+                // Remove from favorites
+                btn.classList.remove('liked');
+                const svg = btn.querySelector('svg');
+                svg.setAttribute('fill', 'none');
+                svg.setAttribute('stroke', 'currentColor');
+                
+                favorites.splice(existingIndex, 1);
+            }
+            
+            // Save updated favorites to localStorage
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+        }
+        
+        // Function to add product to cart
+        function addToCart(productId, event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            // Get the button and closest product card
+            const btn = event.currentTarget;
+            const card = btn.closest('.product-card');
+            
+            // Get product details
+            const productName = card.querySelector('.product-name').textContent;
+            const productBrand = card.querySelector('.product-brand').textContent;
+            const productPrice = card.querySelector('.product-price').textContent;
+            
+            // Get cart from localStorage
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            
+            // Check if product is already in cart
+            const existingIndex = cart.findIndex(item => item.id === productId.toString());
+            
+            if (existingIndex === -1) {
+                // Add to cart
+                btn.classList.add('added');
+                btn.style.color = 'var(--accent-color)';
+                
+                cart.push({
+                    id: productId.toString(),
+                    name: productName,
+                    brand: productBrand,
+                    price: productPrice,
+                    quantity: 1
+                });
+                
+                // Add haptic feedback on mobile (if supported)
+                if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                }
+            } else {
+                // Remove from cart
+                btn.classList.remove('added');
+                btn.style.color = 'currentColor';
+                
+                cart.splice(existingIndex, 1);
+            }
+            
+            // Save updated cart to localStorage
+            localStorage.setItem('cart', JSON.stringify(cart));
+            
+            // Update cart badge
+            updateCartBadge();
+        }
+        
+        // Initialize
+        updateCompareItems();
+        updateStarredItems();
+        initializeFavoriteState(); // Initialize heart icons
+        initializeCartState(); // Initialize cart icons
+        updateCartBadge(); // Update cart badge on page load
+    </script>
+</body>
+</html>
